@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0c0b">
+<title>Squash Stats</title>
+<link rel="manifest" href="../manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --fond: #0c0c0b;
+    --carte: #181816;
+    --carte2: #21211e;
+    --trait: #2e2e2a;
+    --texte: #f5f5f2;
+    --doux: #9d9d95;
+    --jaune: #ffd23f;
+    --blanc: #f5f5f2;
+    --vert: #7ce3a4;
+    --corail: #ff8a7a;
+    --cyan: #4fc3f7;
+    --rose: #f06292;
+    --orange: #ffa726;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--fond); color: var(--texte); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.4;
+    padding: max(16px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    max-width: 560px; margin: 0 auto;
+  }
+  .retour-accueil { display: inline-block; color: var(--doux); text-decoration: none; font-size: 14px; padding: 4px 0 8px; }
+  header { display: flex; align-items: center; gap: 12px; margin: 4px 0 20px; }
+  header img { width: 44px; height: 44px; }
+  header h1 { font-size: 22px; letter-spacing: .5px; }
+  header p { color: var(--doux); font-size: 13px; }
+
+  section { margin-bottom: 22px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--doux); margin: 0 0 10px 2px; font-weight: 600; }
+  .carte { background: var(--carte); border-radius: 18px; padding: 16px; }
+
+  .resultat { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .resultat .verdict { font-size: 26px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+  .resultat .verdict.v { color: var(--jaune); }
+  .resultat .verdict.d { color: var(--texte); }
+  .resultat .verdict.a { color: var(--doux); }
+  .resultat .quand { color: var(--doux); font-size: 13px; text-align: right; min-width: 0; }
+  .jeux { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 4px; }
+  .jeu { font-variant-numeric: tabular-nums; font-size: 15px; padding: 5px 10px; border-radius: 999px; background: var(--carte2); }
+  .jeu.g { color: #111; background: var(--jaune); font-weight: 600; }
+  .adv { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+  .adv label { color: var(--doux); font-size: 13px; }
+  .adv input { flex: 1; min-width: 0; font: inherit; font-size: 15px; color: var(--texte); background: var(--carte2); border: 1px solid var(--trait); border-radius: 10px; padding: 8px 10px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+  .kpi { background: var(--carte2); border-radius: 14px; padding: 12px; }
+  .kpi b { font-size: 24px; font-variant-numeric: tabular-nums; display: block; line-height: 1.1; }
+  .kpi b small { font-size: 14px; font-weight: 500; color: var(--doux); margin-left: 3px; }
+  .kpi > small { color: var(--doux); font-size: 12px; }
+
+  .ratio { margin-top: 14px; }
+  .ratio-barre { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--trait); margin: 6px 0; }
+  .ratio-barre div { height: 100%; }
+  .ratio-legende { display: flex; justify-content: space-between; font-size: 13px; color: var(--doux); }
+  .ratio-legende b { color: var(--texte); }
+
+  .sous-titre { font-size: 13px; color: var(--doux); margin: 18px 0 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: inherit; }
+
+  .legende-courbes { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--doux); margin-bottom: 8px; }
+  .legende-courbes i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+  .records { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .record { background: var(--carte); border-radius: 14px; padding: 12px 14px; }
+  .record b { font-size: 22px; display: block; font-variant-numeric: tabular-nums; }
+  .record small { color: var(--doux); font-size: 12px; }
+
+  table.face { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.face td { padding: 9px 4px; border-top: 1px solid var(--trait); }
+  table.face tr:first-child td { border-top: 0; }
+  table.face td.n { text-align: right; font-variant-numeric: tabular-nums; color: var(--doux); }
+  table.face td.n b { color: var(--texte); }
+
+  .liste { list-style: none; }
+  .liste li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--carte); border-radius: 14px; margin-bottom: 8px; cursor: pointer; }
+  .liste li.actif { outline: 2px solid var(--jaune); }
+  .liste .pastille { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 14px; flex: none; background: var(--carte2); color: var(--doux); }
+  .liste .pastille.v { background: var(--jaune); color: #111; }
+  .liste .date { flex: 1; min-width: 0; }
+  .liste .date b { display: block; font-size: 15px; }
+  .liste .date small { color: var(--doux); font-size: 12px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .liste .chiffres { text-align: right; font-size: 15px; font-variant-numeric: tabular-nums; }
+
+  .boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, .bouton-fichier {
+    font: inherit; font-size: 15px; color: var(--texte); background: var(--carte2);
+    border: 1px solid var(--trait); border-radius: 12px; padding: 11px 14px; cursor: pointer; min-height: 44px;
+  }
+  button.principal { background: var(--jaune); border-color: var(--jaune); color: #111; font-weight: 600; }
+  button.danger { color: var(--corail); }
+  .bouton-fichier input { display: none; }
+  .saisie { display: flex; gap: 8px; margin-top: 10px; }
+  .saisie input { flex: 1; font: inherit; color: var(--texte); background: var(--carte2); border: 1px solid var(--trait); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+
+  .vide { text-align: center; padding: 36px 20px; color: var(--doux); }
+  .vide img { width: 96px; opacity: .9; margin-bottom: 12px; }
+  .vide b { color: var(--texte); display: block; font-size: 17px; margin-bottom: 6px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(120px);
+    background: var(--jaune); color: #111; font-weight: 600; padding: 12px 18px; border-radius: 14px;
+    transition: transform .3s ease; max-width: 90%; text-align: center; z-index: 10;
+  }
+  .toast.visible { transform: translateX(-50%) translateY(0); }
+  .note { color: var(--doux); font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<a class="retour-accueil" href="../">‹ Mes applis</a>
+<header>
+  <img src="icon-192.png" alt="">
+  <div>
+    <h1>Squash Stats</h1>
+    <p id="resume-global">Historique de tes matchs</p>
+  </div>
+</header>
+
+<div id="contenu"></div>
+
+<section>
+  <h2>Sauvegarde</h2>
+  <div class="carte">
+    <div class="boutons">
+      <button id="btn-exporter" class="principal">Exporter</button>
+      <label class="bouton-fichier">Importer<input type="file" id="fichier-import" accept="application/json,.json"></label>
+    </div>
+    <div class="saisie">
+      <input id="code-manuel" placeholder="Coller un code de match (1.xxx…)" autocomplete="off">
+      <button id="btn-code">Ajouter</button>
+    </div>
+    <p class="note">Tes données restent uniquement sur ce téléphone. Exporte-les de temps en temps (Google Drive, e-mail…) pour ne rien perdre.</p>
+  </div>
+</section>
+
+<datalist id="adversaires"></datalist>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CLE = 'squash.matchs.v1';
+  var selection = null; // t du match affiché en détail
+
+  // ---------- Stockage ----------
+  function lire() {
+    try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch (e) { return []; }
+  }
+  function ecrire(liste) {
+    liste.sort(function (a, b) { return a.t - b.t; });
+    try { localStorage.setItem(CLE, JSON.stringify(liste)); return true; }
+    catch (e) { toast('Impossible d’enregistrer sur ce téléphone'); return false; }
+  }
+
+  // DEBUT decoder (testé par outils/test/test-codec.js de l'appli montre)
+  // Format v1 (base 36, champs séparés par des points) :
+  // 1.t.duree.jeux.res.scores.bits.coups.cd.rv.moy.max.reg.histo.fcm.fcx.fcj.pas.echm.echx.echd.echdx.eff
+  function decoder(code) {
+    if (!code) { return null; }
+    var p = String(code).trim().split('.');
+    if (p[0] !== '1' || p.length !== 23) { return null; }
+    function n(v) { if (!/^[0-9a-z]+$/.test(v)) { return null; } return parseInt(v, 36); }
+    var scores = p[5].split('-').map(function (j) { return j.split('_').map(n); })
+      .filter(function (j) { return j.length === 2 && j[0] !== null && j[1] !== null && j[0] + j[1] > 0; });
+    var paquets = p[6].split('-');
+    var seq = [];
+    for (var i = 0; i < scores.length; i++) {
+      var lg = scores[i][0] + scores[i][1], bits = [], txt = paquets[i] || '';
+      for (var k = 0; k < txt.length; k++) {
+        var v = parseInt(txt[k], 32);
+        if (isNaN(v)) { return null; }
+        for (var b = 4; b >= 0; b--) { bits.push((v >> b) & 1 ? 0 : 1); }   // 0 = point pour moi
+      }
+      if (bits.length < lg) { return null; }
+      seq.push(bits.slice(0, lg));
+    }
+    var s = {
+      t: n(p[1]) * 1000, duree: n(p[2]), jeux: n(p[3]), res: n(p[4]),
+      scores: scores, seq: seq,
+      coups: n(p[7]), cd: n(p[8]), rv: n(p[9]), moy: n(p[10]), max: n(p[11]), reg: n(p[12]),
+      histo: p[13].split('-').map(n),
+      fcm: n(p[14]), fcx: n(p[15]),
+      fcj: p[16] === '0' ? [] : p[16].split('-').map(n),
+      pas: n(p[17]), echm: n(p[18]), echx: n(p[19]), echd: n(p[20]), echdx: n(p[21]), eff: n(p[22]),
+      adv: ''
+    };
+    var champs = ['t', 'duree', 'jeux', 'res', 'coups', 'cd', 'rv', 'moy', 'max', 'reg', 'fcm', 'fcx', 'pas', 'echm', 'echx', 'echd', 'echdx', 'eff'];
+    if (!champs.every(function (c) { return s[c] !== null && !isNaN(s[c]); })) { return null; }
+    if (s.histo.length !== 10 || s.histo.some(function (v) { return v === null; })) { return null; }
+    if (s.fcj.some(function (v) { return v === null; })) { return null; }
+    return s;
+  }
+  // FIN decoder
+
+  function ajouter(s) {
+    var liste = lire();
+    if (liste.some(function (x) { return x.t === s.t; })) { return 'doublon'; }
+    // l'adversaire du match précédent est proposé par défaut
+    s.adv = s.adv || (liste.length ? liste[liste.length - 1].adv || '' : '');
+    liste.push(s);
+    return ecrire(liste) ? 'ok' : 'erreur';
+  }
+
+  // ---------- Calculs ----------
+  function jeuFini(j) { return (j[0] >= 11 || j[1] >= 11) && Math.abs(j[0] - j[1]) >= 2; }
+  function jeuxGagnes(s) {
+    var a = 0, b = 0;
+    s.scores.forEach(function (j) { if (jeuFini(j)) { if (j[0] > j[1]) { a++; } else { b++; } } });
+    return [a, b];
+  }
+  function pointsGagnes(s) {
+    var a = 0, t = 0;
+    s.scores.forEach(function (j) { a += j[0]; t += j[0] + j[1]; });
+    return t ? Math.round(a / t * 100) : 0;
+  }
+
+  // ---------- Formats ----------
+  function fDate(t, court) {
+    var d = new Date(t);
+    return court
+      ? d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+      : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' +
+        d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function fDuree(sec) {
+    var h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+    return h ? h + ' h ' + (m < 10 ? '0' : '') + m : m + ' min';
+  }
+  function virgule(x) { return String(x).replace('.', ','); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function kpi(val, unite, lib) {
+    return '<div class="kpi"><b>' + val + (unite ? '<small>' + unite + '</small>' : '') + '</b><small>' + lib + '</small></div>';
+  }
+
+  // ---------- Graphiques ----------
+  // Déroulé du match : écart de points dans chaque jeu, point par point
+  function deroule(s) {
+    var total = 0; s.seq.forEach(function (g) { total += g.length; });
+    if (!total) { return ''; }
+    var W = 320, H = 150, g0 = 4, dr = 4, haut = 22, bas = 132, mil = (haut + bas) / 2;
+    var ecartMax = 3;
+    s.seq.forEach(function (g) { var d = 0; g.forEach(function (w) { d += w === 0 ? 1 : -1; ecartMax = Math.max(ecartMax, Math.abs(d)); }); });
+    function X(i) { return g0 + i * ((W - g0 - dr) / total); }
+    function Y(d) { return mil - d / ecartMax * (mil - haut); }
+    var out = '<line x1="' + g0 + '" y1="' + mil + '" x2="' + (W - dr) + '" y2="' + mil + '" stroke="#2e2e2a"/>';
+    var i0 = 0;
+    s.seq.forEach(function (g, k) {
+      var d = 0, pts = [X(i0).toFixed(1) + ',' + Y(0).toFixed(1)];
+      g.forEach(function (w, i) { d += w === 0 ? 1 : -1; pts.push(X(i0 + i + 1).toFixed(1) + ',' + Y(d).toFixed(1)); });
+      var j = s.scores[k], gagne = j[0] > j[1];
+      out += '<polygon points="' + X(i0).toFixed(1) + ',' + mil + ' ' + pts.join(' ') + ' ' + X(i0 + g.length).toFixed(1) + ',' + mil + '" fill="' + (gagne ? '#ffd23f' : '#f5f5f2') + '" opacity=".12"/>';
+      out += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + (gagne ? '#ffd23f' : '#f5f5f2') + '" stroke-width="2" stroke-linejoin="round"/>';
+      if (k > 0) { out += '<line x1="' + X(i0) + '" y1="' + (haut - 8) + '" x2="' + X(i0) + '" y2="' + (bas + 4) + '" stroke="#3a3a35" stroke-dasharray="2 3"/>'; }
+      out += '<text x="' + X(i0 + g.length / 2) + '" y="12" font-size="11" fill="' + (gagne ? '#ffd23f' : '#9d9d95') + '" text-anchor="middle">' + j[0] + '-' + j[1] + '</text>';
+      i0 += g.length;
+    });
+    out += '<text x="' + (W - dr) + '" y="' + (haut + 4) + '" font-size="10.5" fill="#9d9d95" text-anchor="end">moi devant</text>';
+    out += '<text x="' + (W - dr) + '" y="' + (bas + 14) + '" font-size="10.5" fill="#9d9d95" text-anchor="end">adversaire devant</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Déroulé du match point par point">' + out + '</svg>';
+  }
+
+  function histogramme(h) {
+    var W = 320, H = 130, bas = 108, max = Math.max.apply(null, h.concat([1])), lw = W / 10, out = '';
+    h.forEach(function (v, i) {
+      var hh = Math.round((v / max) * 88), x = i * lw + 4;
+      out += '<rect x="' + x + '" y="' + (bas - hh) + '" width="' + (lw - 8) + '" height="' + Math.max(hh, 2) + '" rx="4" fill="#ffd23f" opacity="' + (v ? (0.45 + i * 0.06) : .2) + '"/>';
+      if (v) { out += '<text x="' + (x + (lw - 8) / 2) + '" y="' + (bas - hh - 5) + '" font-size="11" fill="#f5f5f2" text-anchor="middle">' + v + '</text>'; }
+    });
+    out += '<line x1="0" y1="' + (bas + .5) + '" x2="' + W + '" y2="' + (bas + .5) + '" stroke="#2e2e2a"/>';
+    out += '<text x="2" y="126" font-size="11" fill="#9d9d95">faible</text><text x="' + (W - 2) + '" y="126" font-size="11" fill="#9d9d95" text-anchor="end">puissant</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Répartition des coups par puissance">' + out + '</svg>';
+  }
+
+  function fcParJeu(s) {
+    if (!s.fcj.length) { return ''; }
+    var W = 320, H = 120, bas = 96, lw = Math.min(64, W / s.fcj.length), x0 = (W - lw * s.fcj.length) / 2, out = '';
+    var mn = Math.min.apply(null, s.fcj) - 20, mx = Math.max.apply(null, s.fcj.concat([s.fcx || 0]));
+    s.fcj.forEach(function (v, i) {
+      var hh = Math.max(4, Math.round((v - mn) / (mx - mn || 1) * 70)), x = x0 + i * lw + 6;
+      out += '<rect x="' + x + '" y="' + (bas - hh) + '" width="' + (lw - 12) + '" height="' + hh + '" rx="5" fill="#ff8a7a" opacity=".85"/>';
+      out += '<text x="' + (x + (lw - 12) / 2) + '" y="' + (bas - hh - 6) + '" font-size="12" fill="#f5f5f2" text-anchor="middle">' + v + '</text>';
+      out += '<text x="' + (x + (lw - 12) / 2) + '" y="' + (bas + 16) + '" font-size="11" fill="#9d9d95" text-anchor="middle">J' + (i + 1) + '</text>';
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Fréquence cardiaque moyenne par jeu">' + out + '</svg>';
+  }
+
+  var SERIES = [['pts', '#ffd23f', '% de points gagnés'], ['moy', '#4fc3f7', 'Puissance moyenne'], ['reg', '#f06292', 'Régularité']];
+  function courbes(liste) {
+    var d = liste.slice(-20).map(function (s) { return { t: s.t, pts: pointsGagnes(s), moy: s.moy, reg: s.reg }; });
+    var W = 320, H = 170, g = 28, dr = 8, haut = 10, bas = 140, out = '';
+    [0, 50, 100].forEach(function (v) {
+      var y = bas - (v / 100) * (bas - haut);
+      out += '<line x1="' + g + '" y1="' + y + '" x2="' + (W - dr) + '" y2="' + y + '" stroke="#2e2e2a" stroke-dasharray="' + (v ? '3 4' : '0') + '"/>';
+      out += '<text x="' + (g - 6) + '" y="' + (y + 4) + '" font-size="11" fill="#9d9d95" text-anchor="end">' + v + '</text>';
+    });
+    function X(i) { return d.length === 1 ? (g + W - dr) / 2 : g + 6 + i * ((W - dr - g - 12) / (d.length - 1)); }
+    function Y(v) { return bas - (v / 100) * (bas - haut); }
+    SERIES.forEach(function (serie) {
+      var pts = d.map(function (s, i) { return X(i).toFixed(1) + ',' + Y(s[serie[0]]).toFixed(1); });
+      if (d.length > 1) { out += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + serie[1] + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'; }
+      d.forEach(function (s, i) { out += '<circle cx="' + X(i) + '" cy="' + Y(s[serie[0]]) + '" r="3.5" fill="' + serie[1] + '"/>'; });
+    });
+    var pas = Math.max(1, Math.ceil(d.length / 5));
+    d.forEach(function (s, i) {
+      if ((i % pas === 0 && d.length - 1 - i >= pas) || i === d.length - 1) {
+        var ancre = (d.length > 1 && i === d.length - 1) ? 'end' : (i === 0 && d.length > 1 ? 'start' : 'middle');
+        out += '<text x="' + X(i) + '" y="160" font-size="10.5" fill="#9d9d95" text-anchor="' + ancre + '">' + esc(fDate(s.t, true)) + '</text>';
+      }
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Évolution d’un match à l’autre">' + out + '</svg>';
+  }
+
+  function ratio(cd, rv) {
+    var tot = cd + rv || 1, p = Math.round(cd / tot * 100);
+    return '<div class="ratio"><div class="ratio-legende"><span>Coups droits <b>' + cd + '</b></span><span><b>' + rv + '</b> Revers</span></div>' +
+      '<div class="ratio-barre"><div style="width:' + p + '%;background:var(--jaune)"></div><div style="width:' + (100 - p) + '%;background:var(--cyan)"></div></div>' +
+      '<div class="ratio-legende"><span>' + p + ' %</span><span>' + (100 - p) + ' %</span></div></div>';
+  }
+
+  // ---------- Affichage ----------
+  function afficher() {
+    var liste = lire(), c = document.getElementById('contenu');
+    if (!liste.length) {
+      document.getElementById('resume-global').textContent = 'Historique de tes matchs';
+      c.innerHTML = '<div class="carte vide"><img src="icon-192.png" alt=""><b>Aucun match pour l’instant</b>' +
+        'À la fin d’un match, touche « Téléphone » sur la montre et scanne le QR code avec l’appareil photo.</div>';
+      return;
+    }
+
+    var s = liste.filter(function (x) { return x.t === selection; })[0] || liste[liste.length - 1];
+    selection = s.t;
+
+    var v = 0, d = 0;
+    liste.forEach(function (x) { if (x.res === 0) { v++; } else if (x.res === 1) { d++; } });
+    document.getElementById('resume-global').textContent =
+      liste.length + ' match' + (liste.length > 1 ? 's' : '') + ' · ' + v + ' V – ' + d + ' D';
+
+    var jg = jeuxGagnes(s);
+    var verdict = s.res === 0 ? ['v', 'Victoire'] : (s.res === 1 ? ['d', 'Défaite'] : ['a', 'Match arrêté']);
+    var html = '<section><h2>' + (s === liste[liste.length - 1] ? 'Dernier match' : 'Match sélectionné') + '</h2><div class="carte">' +
+      '<div class="resultat"><div class="verdict ' + verdict[0] + '">' + verdict[1] + ' ' + jg[0] + '–' + jg[1] + '</div>' +
+      '<div class="quand">' + esc(fDate(s.t, true)) + ' · ' + new Date(s.t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) + '<br>' + fDuree(s.duree) + '</div></div>' +
+      '<div class="jeux">' + s.scores.map(function (j) { return '<span class="jeu' + (j[0] > j[1] ? ' g' : '') + '">' + j[0] + '-' + j[1] + '</span>'; }).join('') + '</div>' +
+      '<div class="adv"><label for="champ-adv">Contre</label><input id="champ-adv" list="adversaires" placeholder="Nom de l’adversaire" value="' + esc(s.adv || '') + '"></div>' +
+      '<p class="sous-titre">Déroulé point par point</p>' + deroule(s) +
+      '<div class="kpis">' +
+        kpi(pointsGagnes(s), '%', 'points gagnés') +
+        kpi(s.coups, '', 'coups') +
+        kpi(s.moy, '/ ' + s.max, 'puissance moy. / max') +
+        kpi(s.reg, '/ 100', 'régularité') +
+        kpi(virgule(s.echm / 10), 'coups', 'par échange · max ' + s.echx) +
+        kpi(s.duree ? Math.round(s.eff / s.duree * 100) : 0, '%', 'temps de jeu effectif') +
+        kpi(s.fcm || '--', s.fcm ? 'bpm' : '', 'FC moyenne · max ' + (s.fcx || '--')) +
+        kpi(s.pas.toLocaleString('fr-FR'), '', 'pas') +
+      '</div>' + ratio(s.cd, s.rv) +
+      '<p class="sous-titre">Répartition des coups par puissance</p>' + histogramme(s.histo) +
+      (s.fcj.length ? '<p class="sous-titre">Fréquence cardiaque moyenne par jeu</p>' + fcParJeu(s) : '') +
+      '</div></section>';
+
+    html += '<section><h2>Progression</h2><div class="carte">' +
+      '<div class="legende-courbes">' + SERIES.map(function (x) { return '<span><i style="background:' + x[1] + '"></i>' + x[2] + '</span>'; }).join('') + '</div>' +
+      courbes(liste) +
+      (liste.length < 2 ? '<p class="note">La courbe apparaîtra à partir de 2 matchs.</p>' : '') +
+      '</div></section>';
+
+    function meilleur(f) { return liste.reduce(function (a, b) { return f(b) > f(a) ? b : a; }); }
+    var serie = 0, serieMax = 0;
+    liste.forEach(function (x) { serie = x.res === 0 ? serie + 1 : 0; serieMax = Math.max(serieMax, serie); });
+    var bE = meilleur(function (x) { return x.echx; }), bP = meilleur(function (x) { return x.max; }),
+      bR = meilleur(function (x) { return x.reg; }), bF = meilleur(function (x) { return x.fcx; });
+    html += '<section><h2>Records</h2><div class="records">' +
+      '<div class="record"><b style="color:var(--jaune)">' + serieMax + '</b><small>Victoires d’affilée</small></div>' +
+      '<div class="record"><b style="color:var(--cyan)">' + bE.echx + ' coups</b><small>Plus long échange · ' + esc(fDate(bE.t, true)) + '</small></div>' +
+      '<div class="record"><b style="color:var(--orange)">' + bP.max + '</b><small>Coup le plus puissant · ' + esc(fDate(bP.t, true)) + '</small></div>' +
+      '<div class="record"><b style="color:var(--rose)">' + bR.reg + '</b><small>Meilleure régularité · ' + esc(fDate(bR.t, true)) + '</small></div>' +
+      '<div class="record"><b style="color:var(--corail)">' + (bF.fcx || '--') + '</b><small>FC la plus haute · ' + esc(fDate(bF.t, true)) + '</small></div>' +
+      '<div class="record"><b style="color:var(--vert)">' + Math.round(v / ((v + d) || 1) * 100) + ' %</b><small>Matchs gagnés</small></div>' +
+      '</div></section>';
+
+    var face = {};
+    liste.forEach(function (x) {
+      var nom = (x.adv || '').trim(); if (!nom) { return; }
+      var k = nom.toLowerCase(); face[k] = face[k] || { nom: nom, v: 0, d: 0, dernier: 0 };
+      if (x.res === 0) { face[k].v++; } else if (x.res === 1) { face[k].d++; }
+      face[k].dernier = x.t;
+    });
+    var noms = Object.keys(face).map(function (k) { return face[k]; }).sort(function (a, b) { return (b.v + b.d) - (a.v + a.d) || b.dernier - a.dernier; });
+    document.getElementById('adversaires').innerHTML = noms.map(function (f) { return '<option value="' + esc(f.nom) + '">'; }).join('');
+    if (noms.length) {
+      html += '<section><h2>Face-à-face</h2><div class="carte"><table class="face">' +
+        noms.map(function (f) { return '<tr><td>' + esc(f.nom) + '</td><td class="n"><b>' + f.v + '</b> V – <b>' + f.d + '</b> D</td></tr>'; }).join('') +
+        '</table></div></section>';
+    }
+
+    html += '<section><h2>Tous les matchs</h2><ul class="liste">';
+    liste.slice().reverse().forEach(function (x) {
+      var g = jeuxGagnes(x);
+      html += '<li data-t="' + x.t + '"' + (x.t === s.t ? ' class="actif"' : '') + '>' +
+        '<div class="pastille' + (x.res === 0 ? ' v' : '') + '">' + (x.res === 0 ? 'V' : (x.res === 1 ? 'D' : '–')) + '</div>' +
+        '<div class="date"><b>' + esc(fDate(x.t, true)) + (x.adv ? ' · ' + esc(x.adv) : '') + '</b><small>' +
+        x.scores.map(function (j) { return j[0] + '-' + j[1]; }).join('  ') + '</small></div>' +
+        '<div class="chiffres">' + g[0] + '–' + g[1] + '</div></li>';
+    });
+    html += '</ul><div class="boutons"><button class="danger" id="btn-suppr">Supprimer le match sélectionné</button></div></section>';
+
+    c.innerHTML = html;
+  }
+
+  // ---------- Interactions ----------
+  document.addEventListener('click', function (e) {
+    var li = e.target.closest('.liste li');
+    if (li) {
+      selection = Number(li.getAttribute('data-t'));
+      afficher();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (e.target.id === 'btn-suppr') {
+      if (!confirm('Supprimer le match du ' + fDate(selection) + ' ?')) { return; }
+      ecrire(lire().filter(function (x) { return x.t !== selection; }));
+      selection = null;
+      afficher();
+      toast('Match supprimé');
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    if (e.target.id !== 'champ-adv') { return; }
+    var liste = lire();
+    liste.forEach(function (x) { if (x.t === selection) { x.adv = e.target.value.trim().slice(0, 40); } });
+    ecrire(liste);
+    afficher();
+    toast('Adversaire enregistré');
+  });
+
+  document.getElementById('btn-code').addEventListener('click', function () {
+    var champ = document.getElementById('code-manuel');
+    var brut = champ.value.trim();
+    var m = brut.match(/[?&]s=([^&#\s]+)/);
+    var s = decoder(m ? decodeURIComponent(m[1]) : brut);
+    if (!s) { toast('Code invalide'); return; }
+    var r = ajouter(s);
+    if (r === 'ok') { selection = s.t; champ.value = ''; afficher(); toast('Match ajouté'); }
+    else if (r === 'doublon') { toast('Ce match est déjà enregistré'); }
+  });
+
+  document.getElementById('btn-exporter').addEventListener('click', function () {
+    var donnees = JSON.stringify({ app: 'squash-stats', version: 1, exporte: Date.now(), matchs: lire() }, null, 1);
+    var nom = 'squash-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json';
+    var fichier;
+    try { fichier = new File([donnees], nom, { type: 'application/json' }); } catch (e) { fichier = null; }
+    if (fichier && navigator.canShare && navigator.canShare({ files: [fichier] })) {
+      navigator.share({ files: [fichier], title: 'Sauvegarde Squash Stats' }).catch(function () {});
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([donnees], { type: 'application/json' }));
+    a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Sauvegarde téléchargée');
+  });
+
+  document.getElementById('fichier-import').addEventListener('change', function (e) {
+    var f = e.target.files[0];
+    if (!f) { return; }
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result), arr = Array.isArray(d) ? d : d.matchs;
+        if (!Array.isArray(arr)) { throw new Error(); }
+        var liste = lire(), ids = {}, ajout = 0;
+        liste.forEach(function (x) { ids[x.t] = true; });
+        arr.forEach(function (x) {
+          if (x && typeof x.t === 'number' && !ids[x.t] && Array.isArray(x.scores) && Array.isArray(x.seq)) { liste.push(x); ids[x.t] = true; ajout++; }
+        });
+        ecrire(liste);
+        afficher();
+        toast(ajout + ' match' + (ajout > 1 ? 's' : '') + ' importé' + (ajout > 1 ? 's' : ''));
+      } catch (err) { toast('Fichier de sauvegarde invalide'); }
+      e.target.value = '';
+    };
+    r.readAsText(f);
+  });
+
+  var minuteurToast;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('visible');
+    clearTimeout(minuteurToast);
+    minuteurToast = setTimeout(function () { t.classList.remove('visible'); }, 2600);
+  }
+
+  // ---------- Arrivée depuis le QR code de la montre ----------
+  var params = new URLSearchParams(location.search);
+  if (params.has('s')) {
+    var nouveau = decoder(params.get('s'));
+    if (!nouveau) { setTimeout(function () { toast('QR code illisible'); }, 300); }
+    else {
+      var res = ajouter(nouveau);
+      selection = nouveau.t;
+      setTimeout(function () {
+        toast(res === 'ok' ? 'Match ajouté à ton historique' : (res === 'doublon' ? 'Match déjà enregistré' : 'Erreur d’enregistrement'));
+      }, 300);
+    }
+    history.replaceState(null, '', location.pathname);
+  }
+
+  afficher();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('../sw.js', { scope: '../' }).catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,10 +1,11 @@
 // Service worker unique pour toute l'appli Sport (accueil + chaque sport).
 // Réseau d'abord pour recevoir les mises à jour, cache en secours sans réseau (sur le court, en mer...).
-var CACHE = 'sport-v3';
+var CACHE = 'sport-v4';
 var BASE = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './tennis/', './tennis/index.html', './tennis/icon-192.png',
   './plongee/', './plongee/index.html', './plongee/app.js', './plongee/code.js', './plongee/icone.svg', './plongee/icone-192.png',
-  './hyrox/', './hyrox/index.html', './hyrox/icon-192.png'];
+  './hyrox/', './hyrox/index.html', './hyrox/icon-192.png',
+  './squash/', './squash/index.html', './squash/icon-192.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(BASE); }));

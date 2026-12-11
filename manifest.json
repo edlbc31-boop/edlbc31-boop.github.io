@@ -1,7 +1,7 @@
 {
   "name": "Mes applis sport",
   "short_name": "Sport",
-  "description": "Tennis, HYROX, plongée : mes séances enregistrées avec la Huawei Watch Fit 4 Pro",
+  "description": "Tennis, squash, HYROX, plongée : mes séances enregistrées avec la Huawei Watch Fit 4 Pro",
   "lang": "fr",
   "id": "./",
   "start_url": "./",
