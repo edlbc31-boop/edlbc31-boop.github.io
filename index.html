@@ -65,7 +65,7 @@
   <div class="ico" style="background:#2b3310">
     <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#d7ff3c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V8.5M9.5 2.5h5M18.5 6l1.5-1.5"/></svg>
   </div>
-  <div><b>HYROX</b><small>Temps par station, records</small></div>
+  <div><b>HYROX</b><small id="resume-hyrox">Temps par station, records</small></div>
   <span class="badge">Bientôt</span>
 </a>
 
@@ -121,6 +121,15 @@
     if (pl.length) {
       var pmax = pl.reduce(function (a, s) { return Math.max(a, s.prof || 0); }, 0);
       document.getElementById('resume-plongee').textContent = pl.length + ' plongée' + (pl.length > 1 ? 's' : '') + ' · max ' + String(Math.round(pmax * 10) / 10).replace('.', ',') + ' m';
+    }
+  } catch (e) {}
+
+  // Résumé HYROX sur la carte
+  try {
+    var hx = JSON.parse(localStorage.getItem('hyrox.seances.v1')) || [];
+    if (hx.length) {
+      var dern = hx[hx.length - 1];
+      document.getElementById('resume-hyrox').textContent = hx.length + ' séance' + (hx.length > 1 ? 's' : '') + ' · dernière : ' + dern.nom;
     }
   } catch (e) {}
 
