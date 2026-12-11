@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d0c">
 <title>Mes applis sport</title>
-<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root { --fond:#0b0d0c; --carte:#161a18; --trait:#2a302c; --texte:#f2f4f1; --doux:#929b95; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -169,6 +171,9 @@
     };
     r.readAsText(f);
   });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
 })();
 </script>
 </body>
