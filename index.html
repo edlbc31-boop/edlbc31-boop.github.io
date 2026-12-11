@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d0c">
+<title>Mes applis sport</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { --fond:#0b0d0c; --carte:#161a18; --trait:#2a302c; --texte:#f2f4f1; --doux:#929b95; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--fond); color: var(--texte);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; line-height: 1.4;
+    padding: max(20px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    max-width: 560px; margin: 0 auto;
+  }
+  h1 { font-size: 24px; margin: 8px 0 4px; }
+  .intro { color: var(--doux); font-size: 14px; margin-bottom: 22px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--doux); margin: 26px 0 10px 2px; font-weight: 600; }
+
+  .appli {
+    display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit;
+    background: var(--carte); border-radius: 18px; padding: 14px; margin-bottom: 10px; min-height: 76px;
+  }
+  .appli .ico { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; flex: none; }
+  .appli b { display: block; font-size: 17px; }
+  .appli small { color: var(--doux); font-size: 13px; }
+  .appli .fleche { margin-left: auto; color: var(--doux); font-size: 22px; }
+  .appli.bientot { opacity: .5; pointer-events: none; }
+  .badge { margin-left: auto; font-size: 11px; letter-spacing: .8px; text-transform: uppercase; color: var(--doux); border: 1px solid var(--trait); border-radius: 999px; padding: 4px 9px; }
+
+  .carte { background: var(--carte); border-radius: 18px; padding: 16px; }
+  .boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, .bouton-fichier {
+    font: inherit; font-size: 15px; color: var(--texte); background: #1f2521; border: 1px solid var(--trait);
+    border-radius: 12px; padding: 11px 14px; cursor: pointer; min-height: 44px;
+  }
+  button.principal { background: #2e7d32; border-color: #2e7d32; }
+  .bouton-fichier input { display: none; }
+  .note { color: var(--doux); font-size: 12px; margin-top: 10px; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(120px);
+    background: #f2f4f1; color: #111; font-weight: 600; padding: 12px 18px; border-radius: 14px; transition: transform .3s; max-width: 90%; text-align: center;
+  }
+  .toast.visible { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<h1>Mes applis sport</h1>
+<p class="intro">Compagnons de ma Huawei Watch Fit 4 Pro. Les données restent sur ce téléphone.</p>
+
+<a class="appli" href="tennis/">
+  <div class="ico" style="background:#1b3a12">
+    <svg viewBox="0 0 24 24" width="30" height="30"><circle cx="12" cy="12" r="10" fill="#c6f432"/><path d="M5 5.5c3 3 3 10 0 13M19 5.5c-3 3-3 10 0 13" stroke="#fff" stroke-width="1.6" fill="none"/></svg>
+  </div>
+  <div><b>Tennis</b><small id="resume-tennis">Coups, puissance, régularité</small></div>
+  <span class="fleche">›</span>
+</a>
+
+<a class="appli bientot" href="hyrox/" id="lien-hyrox">
+  <div class="ico" style="background:#2b3310">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#d7ff3c" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V8.5M9.5 2.5h5M18.5 6l1.5-1.5"/></svg>
+  </div>
+  <div><b>HYROX</b><small>Temps par station, records</small></div>
+  <span class="badge">Bientôt</span>
+</a>
+
+<a class="appli bientot" href="plongee/" id="lien-plongee">
+  <div class="ico" style="background:#0d2a3a">
+    <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#4fc3f7" stroke-width="2" stroke-linecap="round"><path d="M3 9c2 0 2-1.5 4.5-1.5S10 9 12 9s2-1.5 4.5-1.5S19 9 21 9"/><path d="M12 12v8M9 17l3 3 3-3"/></svg>
+  </div>
+  <div><b>Journal de plongée</b><small>Profondeur, durée, sites</small></div>
+  <span class="badge">Bientôt</span>
+</a>
+
+<h2>Sauvegarde globale</h2>
+<div class="carte">
+  <div class="boutons">
+    <button class="principal" id="btn-exporter">Tout exporter</button>
+    <label class="bouton-fichier">Tout importer<input type="file" id="fichier" accept="application/json,.json"></label>
+  </div>
+  <p class="note">Un seul fichier pour toutes les applis. À ranger dans Google Drive ou à t'envoyer par e-mail de temps en temps.</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var PREFIXES = ['tennis.', 'hyrox.', 'plongee.'];
+
+  function toast(m) {
+    var t = document.getElementById('toast'); t.textContent = m; t.classList.add('visible');
+    clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('visible'); }, 2600);
+  }
+  function cles() {
+    var out = [];
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (PREFIXES.some(function (p) { return k.indexOf(p) === 0; })) { out.push(k); }
+    }
+    return out;
+  }
+
+  // Résumé tennis sur la carte
+  try {
+    var t = JSON.parse(localStorage.getItem('tennis.seances.v1')) || [];
+    if (t.length) {
+      var coups = t.reduce(function (a, s) { return a + s.coups; }, 0);
+      document.getElementById('resume-tennis').textContent = t.length + ' séance' + (t.length > 1 ? 's' : '') + ' · ' + coups + ' coups';
+    }
+  } catch (e) {}
+
+  // Les applis encore absentes restent grisées ; elles s'activent dès que leur dossier existe.
+  ['hyrox', 'plongee'].forEach(function (nom) {
+    fetch(nom + '/', { method: 'HEAD' }).then(function (r) {
+      if (r.ok) {
+        var a = document.getElementById('lien-' + nom);
+        a.classList.remove('bientot');
+        a.querySelector('.badge').outerHTML = '<span class="fleche">›</span>';
+      }
+    }).catch(function () {});
+  });
+
+  document.getElementById('btn-exporter').addEventListener('click', function () {
+    var donnees = {};
+    cles().forEach(function (k) { donnees[k] = localStorage.getItem(k); });
+    var json = JSON.stringify({ app: 'applis-sport', version: 1, exporte: Date.now(), donnees: donnees });
+    var nom = 'sport-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json';
+    var f; try { f = new File([json], nom, { type: 'application/json' }); } catch (e) { f = null; }
+    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: 'Sauvegarde applis sport' }).catch(function () {}); return;
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Sauvegarde téléchargée');
+  });
+
+  document.getElementById('fichier').addEventListener('change', function (e) {
+    var f = e.target.files[0]; if (!f) { return; }
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result);
+        if (!d || d.app !== 'applis-sport' || typeof d.donnees !== 'object') { throw new Error(); }
+        var n = 0;
+        Object.keys(d.donnees).forEach(function (k) {
+          if (!PREFIXES.some(function (p) { return k.indexOf(p) === 0; })) { return; }
+          var actuel = localStorage.getItem(k), nouveau = d.donnees[k];
+          // Pour les listes de séances : fusion sans doublon (même date = même séance)
+          try {
+            var A = JSON.parse(actuel), B = JSON.parse(nouveau);
+            if (Array.isArray(A) && Array.isArray(B)) {
+              var vus = {}; A.forEach(function (x) { vus[x.t] = true; });
+              B.forEach(function (x) { if (x && !vus[x.t]) { A.push(x); vus[x.t] = true; } });
+              A.sort(function (a, b) { return a.t - b.t; });
+              nouveau = JSON.stringify(A);
+            }
+          } catch (err) {}
+          localStorage.setItem(k, nouveau); n++;
+        });
+        toast(n ? 'Sauvegarde restaurée' : 'Rien à importer');
+        setTimeout(function () { location.reload(); }, 1200);
+      } catch (err) { toast('Fichier de sauvegarde invalide'); }
+      e.target.value = '';
+    };
+    r.readAsText(f);
+  });
+})();
+</script>
+</body>
+</html>

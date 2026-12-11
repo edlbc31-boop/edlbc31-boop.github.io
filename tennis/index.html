@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0c">
+<title>Tennis Stats</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root {
+    --fond: #0b0f0c;
+    --carte: #161c18;
+    --carte2: #1e2621;
+    --trait: #2a332d;
+    --texte: #f1f4f0;
+    --doux: #96a39a;
+    --balle: #c6f432;
+    --cyan: #4fc3f7;
+    --orange: #ffa726;
+    --rose: #f06292;
+    --rouge: #ef5350;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--fond); color: var(--texte); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.4;
+    padding: max(16px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+    max-width: 560px; margin: 0 auto;
+  }
+  .retour-accueil { display: inline-block; color: var(--doux); text-decoration: none; font-size: 14px; padding: 4px 0 8px; }
+  header { display: flex; align-items: center; gap: 12px; margin: 4px 0 20px; }
+  header img { width: 44px; height: 44px; }
+  header h1 { font-size: 22px; letter-spacing: .5px; }
+  header p { color: var(--doux); font-size: 13px; }
+
+  section { margin-bottom: 22px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--doux); margin: 0 0 10px 2px; font-weight: 600; }
+  .carte { background: var(--carte); border-radius: 18px; padding: 16px; }
+
+  .entete-seance { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; }
+  .entete-seance strong { font-size: 17px; }
+  .entete-seance span { color: var(--doux); font-size: 14px; }
+
+  .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .kpi { background: var(--carte2); border-radius: 14px; padding: 12px; display: flex; gap: 10px; align-items: center; }
+  .kpi .ico { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; flex: none; }
+  .kpi b { font-size: 24px; font-variant-numeric: tabular-nums; display: block; line-height: 1.1; }
+  .kpi small { color: var(--doux); font-size: 12px; }
+
+  .ratio { margin-top: 14px; }
+  .ratio-barre { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--trait); margin: 6px 0; }
+  .ratio-barre div { height: 100%; }
+  .ratio-legende { display: flex; justify-content: space-between; font-size: 13px; color: var(--doux); }
+  .ratio-legende b { color: var(--texte); }
+
+  .sous-titre { font-size: 13px; color: var(--doux); margin: 16px 0 6px; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: inherit; }
+
+  .legende-courbes { display: flex; gap: 16px; font-size: 13px; color: var(--doux); margin-bottom: 8px; }
+  .legende-courbes i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+
+  .records { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .record { background: var(--carte); border-radius: 14px; padding: 12px 14px; }
+  .record b { font-size: 22px; display: block; font-variant-numeric: tabular-nums; }
+  .record small { color: var(--doux); font-size: 12px; }
+
+  .liste { list-style: none; }
+  .liste li { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: var(--carte); border-radius: 14px; margin-bottom: 8px; cursor: pointer; }
+  .liste li.actif { outline: 2px solid var(--balle); }
+  .liste .date { flex: 1; }
+  .liste .date b { display: block; font-size: 15px; }
+  .liste .date small { color: var(--doux); font-size: 12px; }
+  .liste .chiffres { text-align: right; font-size: 13px; color: var(--doux); }
+  .liste .chiffres b { color: var(--texte); font-size: 15px; }
+
+  .boutons { display: flex; flex-wrap: wrap; gap: 8px; }
+  button, .bouton-fichier {
+    font: inherit; font-size: 15px; color: var(--texte); background: var(--carte2);
+    border: 1px solid var(--trait); border-radius: 12px; padding: 11px 14px; cursor: pointer; min-height: 44px;
+  }
+  button.principal { background: #2e7d32; border-color: #2e7d32; }
+  button.danger { color: var(--rouge); }
+  .bouton-fichier input { display: none; }
+  .saisie { display: flex; gap: 8px; margin-top: 10px; }
+  .saisie input { flex: 1; font: inherit; color: var(--texte); background: var(--carte2); border: 1px solid var(--trait); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+
+  .vide { text-align: center; padding: 36px 20px; color: var(--doux); }
+  .vide img { width: 96px; opacity: .9; margin-bottom: 12px; }
+  .vide b { color: var(--texte); display: block; font-size: 17px; margin-bottom: 6px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(120px);
+    background: var(--balle); color: #111; font-weight: 600; padding: 12px 18px; border-radius: 14px;
+    transition: transform .3s ease; max-width: 90%; text-align: center; z-index: 10;
+  }
+  .toast.visible { transform: translateX(-50%) translateY(0); }
+  .note { color: var(--doux); font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<a class="retour-accueil" href="../">‹ Mes applis</a>
+<header>
+  <img src="icon-192.png" alt="">
+  <div>
+    <h1>Tennis Stats</h1>
+    <p id="resume-global">Historique de tes séances</p>
+  </div>
+</header>
+
+<div id="contenu"></div>
+
+<section>
+  <h2>Sauvegarde</h2>
+  <div class="carte">
+    <div class="boutons">
+      <button id="btn-exporter" class="principal">Exporter</button>
+      <label class="bouton-fichier">Importer<input type="file" id="fichier-import" accept="application/json,.json"></label>
+    </div>
+    <div class="saisie">
+      <input id="code-manuel" placeholder="Coller un code de séance (1.xxx…)" autocomplete="off">
+      <button id="btn-code">Ajouter</button>
+    </div>
+    <p class="note">Tes données restent uniquement sur ce téléphone. Exporte-les de temps en temps (Google Drive, e-mail…) pour ne rien perdre.</p>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var CLE = 'tennis.seances.v1';
+  var selection = null; // date (id) de la séance affichée en détail
+
+  // ---------- Stockage ----------
+  function lire() {
+    try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch (e) { return []; }
+  }
+  function ecrire(liste) {
+    liste.sort(function (a, b) { return a.t - b.t; });
+    try { localStorage.setItem(CLE, JSON.stringify(liste)); return true; }
+    catch (e) { toast('Impossible d’enregistrer sur ce téléphone'); return false; }
+  }
+
+  // ---------- Décodage du code de la montre ----------
+  // Format v1 : 1.date.duree.coups.cd.rv.moy.max.reg.cadence.h0-...-h9 (base 36)
+  function decoder(code) {
+    if (!code) { return null; }
+    var p = String(code).trim().split('.');
+    if (p[0] !== '1' || p.length !== 11) { return null; }
+    function n(v) { var x = parseInt(v, 36); return isNaN(x) ? null : x; }
+    var s = {
+      t: n(p[1]) * 1000, duree: n(p[2]), coups: n(p[3]), cd: n(p[4]), rv: n(p[5]),
+      moy: n(p[6]), max: n(p[7]), reg: n(p[8]), cadence: n(p[9]),
+      histo: p[10].split('-').map(n)
+    };
+    var ok = [s.t, s.duree, s.coups, s.cd, s.rv, s.moy, s.max, s.reg, s.cadence].every(function (v) { return v !== null; });
+    if (!ok || s.histo.length !== 10 || s.histo.some(function (v) { return v === null; })) { return null; }
+    return s;
+  }
+
+  function ajouter(s) {
+    var liste = lire();
+    if (liste.some(function (x) { return x.t === s.t; })) { return 'doublon'; }
+    liste.push(s);
+    return ecrire(liste) ? 'ok' : 'erreur';
+  }
+
+  // ---------- Formats ----------
+  function fDate(t, court) {
+    var d = new Date(t);
+    return court
+      ? d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
+      : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }) + ' · ' +
+        d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function fDuree(sec) {
+    var h = Math.floor(sec / 3600), m = Math.round((sec % 3600) / 60);
+    return h ? h + ' h ' + (m < 10 ? '0' : '') + m : m + ' min';
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // ---------- Icônes (SVG inline) ----------
+  var ICO = {
+    balle: '<svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="10" fill="#c6f432"/><path d="M5 5.5c3 3 3 10 0 13M19 5.5c-3 3-3 10 0 13" stroke="#fff" stroke-width="1.6" fill="none"/></svg>',
+    eclair: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M13.5 2 4 14h6.5L9 22l11-13h-7z" fill="#ffa726"/></svg>',
+    cible: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#f06292" stroke-width="2.4"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="#f06292"/></svg>',
+    chrono: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#4fc3f7" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13.5" r="8"/><path d="M12 13.5V9M12 13.5l3 2M9.5 2.5h5"/></svg>'
+  };
+  function kpi(ico, fond, val, lib) {
+    return '<div class="kpi"><div class="ico" style="background:' + fond + '">' + ICO[ico] + '</div><div><b>' + val + '</b><small>' + lib + '</small></div></div>';
+  }
+
+  // ---------- Graphiques ----------
+  function histogramme(h) {
+    var W = 320, H = 130, bas = 108, max = Math.max.apply(null, h.concat([1])), lw = W / 10, out = '';
+    h.forEach(function (v, i) {
+      var hh = Math.round((v / max) * 88), x = i * lw + 4;
+      var couleur = i < 4 ? '#4fc3f7' : (i < 7 ? '#c6f432' : '#ffa726');
+      out += '<rect x="' + x + '" y="' + (bas - hh) + '" width="' + (lw - 8) + '" height="' + Math.max(hh, 2) + '" rx="4" fill="' + couleur + '" opacity="' + (v ? 1 : .25) + '"/>';
+      if (v) { out += '<text x="' + (x + (lw - 8) / 2) + '" y="' + (bas - hh - 5) + '" font-size="11" fill="#f1f4f0" text-anchor="middle">' + v + '</text>'; }
+    });
+    out += '<line x1="0" y1="' + (bas + .5) + '" x2="' + W + '" y2="' + (bas + .5) + '" stroke="#2a332d"/>';
+    out += '<text x="2" y="126" font-size="11" fill="#96a39a">faible</text><text x="' + (W - 2) + '" y="126" font-size="11" fill="#96a39a" text-anchor="end">puissant</text>';
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Répartition des coups par puissance">' + out + '</svg>';
+  }
+
+  function courbes(liste) {
+    var d = liste.slice(-20);
+    var W = 320, H = 170, g = 28, dr = 8, haut = 10, bas = 140, out = '';
+    [0, 50, 100].forEach(function (v) {
+      var y = bas - (v / 100) * (bas - haut);
+      out += '<line x1="' + g + '" y1="' + y + '" x2="' + (W - dr) + '" y2="' + y + '" stroke="#2a332d" stroke-dasharray="' + (v ? '3 4' : '0') + '"/>';
+      out += '<text x="' + (g - 6) + '" y="' + (y + 4) + '" font-size="11" fill="#96a39a" text-anchor="end">' + v + '</text>';
+    });
+    function X(i) { return d.length === 1 ? (g + W - dr) / 2 : g + 6 + i * ((W - dr - g - 12) / (d.length - 1)); }
+    function Y(v) { return bas - (v / 100) * (bas - haut); }
+    [['moy', '#ffa726'], ['reg', '#f06292']].forEach(function (serie) {
+      var pts = d.map(function (s, i) { return X(i).toFixed(1) + ',' + Y(s[serie[0]]).toFixed(1); });
+      if (d.length > 1) { out += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + serie[1] + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'; }
+      d.forEach(function (s, i) { out += '<circle cx="' + X(i) + '" cy="' + Y(s[serie[0]]) + '" r="3.5" fill="' + serie[1] + '"/>'; });
+    });
+    var pas = Math.max(1, Math.ceil(d.length / 5));
+    d.forEach(function (s, i) {
+      if ((i % pas === 0 && d.length - 1 - i >= pas) || i === d.length - 1) {
+        var ancre = (d.length > 1 && i === d.length - 1) ? 'end' : (i === 0 && d.length > 1 ? 'start' : 'middle');
+        out += '<text x="' + X(i) + '" y="160" font-size="10.5" fill="#96a39a" text-anchor="' + ancre + '">' + esc(fDate(s.t, true)) + '</text>';
+      }
+    });
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Évolution de la puissance moyenne et de la régularité">' + out + '</svg>';
+  }
+
+  function ratio(cd, rv) {
+    var tot = cd + rv || 1, p = Math.round(cd / tot * 100);
+    return '<div class="ratio"><div class="ratio-legende"><span>Coups droits <b>' + cd + '</b></span><span><b>' + rv + '</b> Revers</span></div>' +
+      '<div class="ratio-barre"><div style="width:' + p + '%;background:var(--balle)"></div><div style="width:' + (100 - p) + '%;background:var(--cyan)"></div></div>' +
+      '<div class="ratio-legende"><span>' + p + ' %</span><span>' + (100 - p) + ' %</span></div></div>';
+  }
+
+  // ---------- Affichage ----------
+  function afficher() {
+    var liste = lire(), c = document.getElementById('contenu');
+    if (!liste.length) {
+      document.getElementById('resume-global').textContent = 'Historique de tes séances';
+      c.innerHTML = '<div class="carte vide"><img src="icon-192.png" alt=""><b>Aucune séance pour l’instant</b>' +
+        'À la fin d’une séance, touche « Téléphone » sur la montre et scanne le QR code avec l’appareil photo.</div>';
+      return;
+    }
+
+    var s = liste.filter(function (x) { return x.t === selection; })[0] || liste[liste.length - 1];
+    selection = s.t;
+
+    var totCoups = 0, totCD = 0, totRV = 0, totDuree = 0;
+    liste.forEach(function (x) { totCoups += x.coups; totCD += x.cd; totRV += x.rv; totDuree += x.duree; });
+    function meilleur(cle) { return liste.reduce(function (a, b) { return b[cle] > a[cle] ? b : a; }); }
+
+    document.getElementById('resume-global').textContent =
+      liste.length + ' séance' + (liste.length > 1 ? 's' : '') + ' · ' + totCoups + ' coups · ' + fDuree(totDuree);
+
+    var html = '';
+    html += '<section><h2>' + (s === liste[liste.length - 1] ? 'Dernière séance' : 'Séance sélectionnée') + '</h2><div class="carte">' +
+      '<div class="entete-seance"><strong>' + esc(fDate(s.t)) + '</strong><span>' + fDuree(s.duree) + '</span></div>' +
+      '<div class="kpis">' +
+        kpi('balle', '#2a3a10', s.coups, 'coups') +
+        kpi('eclair', '#3a2a10', s.moy, 'puissance · max ' + s.max) +
+        kpi('cible', '#3a1525', s.reg, 'régularité / 100') +
+        kpi('chrono', '#0f2a38', s.cadence, 'coups / min') +
+      '</div>' + ratio(s.cd, s.rv) +
+      '<p class="sous-titre">Répartition des coups par puissance</p>' + histogramme(s.histo) +
+      '</div></section>';
+
+    html += '<section><h2>Progression</h2><div class="carte">' +
+      '<div class="legende-courbes"><span><i style="background:#ffa726"></i>Puissance moyenne</span><span><i style="background:#f06292"></i>Régularité</span></div>' +
+      courbes(liste) +
+      (liste.length < 2 ? '<p class="note">La courbe apparaîtra à partir de 2 séances.</p>' : '') +
+      '</div></section>';
+
+    var bP = meilleur('max'), bR = meilleur('reg'), bC = meilleur('coups');
+    html += '<section><h2>Records</h2><div class="records">' +
+      '<div class="record"><b style="color:var(--orange)">' + bP.max + '</b><small>Coup le plus puissant · ' + esc(fDate(bP.t, true)) + '</small></div>' +
+      '<div class="record"><b style="color:var(--rose)">' + bR.reg + '</b><small>Meilleure régularité · ' + esc(fDate(bR.t, true)) + '</small></div>' +
+      '<div class="record"><b style="color:var(--balle)">' + bC.coups + '</b><small>Plus de coups en une séance</small></div>' +
+      '<div class="record"><b style="color:var(--cyan)">' + Math.round(totCD / (totCD + totRV || 1) * 100) + ' %</b><small>Part de coups droits (total)</small></div>' +
+      '</div></section>';
+
+    html += '<section><h2>Toutes les séances</h2><ul class="liste">';
+    liste.slice().reverse().forEach(function (x) {
+      html += '<li data-t="' + x.t + '"' + (x.t === s.t ? ' class="actif"' : '') + '>' +
+        '<div class="date"><b>' + esc(fDate(x.t, true)) + '</b><small>' + fDuree(x.duree) + ' · ' + x.coups + ' coups</small></div>' +
+        '<div class="chiffres">puiss. <b>' + x.moy + '</b><br>rég. <b>' + x.reg + '</b></div></li>';
+    });
+    html += '</ul><div class="boutons"><button class="danger" id="btn-suppr">Supprimer la séance sélectionnée</button></div></section>';
+
+    c.innerHTML = html;
+  }
+
+  // ---------- Interactions ----------
+  document.addEventListener('click', function (e) {
+    var li = e.target.closest('.liste li');
+    if (li) {
+      selection = Number(li.getAttribute('data-t'));
+      afficher();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    if (e.target.id === 'btn-suppr') {
+      if (!confirm('Supprimer la séance du ' + fDate(selection) + ' ?')) { return; }
+      ecrire(lire().filter(function (x) { return x.t !== selection; }));
+      selection = null;
+      afficher();
+      toast('Séance supprimée');
+    }
+  });
+
+  document.getElementById('btn-code').addEventListener('click', function () {
+    var champ = document.getElementById('code-manuel');
+    var brut = champ.value.trim();
+    var m = brut.match(/[?&]s=([^&#\s]+)/);
+    var s = decoder(m ? decodeURIComponent(m[1]) : brut);
+    if (!s) { toast('Code invalide'); return; }
+    var r = ajouter(s);
+    if (r === 'ok') { selection = s.t; champ.value = ''; afficher(); toast('Séance ajoutée'); }
+    else if (r === 'doublon') { toast('Cette séance est déjà enregistrée'); }
+  });
+
+  document.getElementById('btn-exporter').addEventListener('click', function () {
+    var donnees = JSON.stringify({ app: 'tennis-stats', version: 1, exporte: Date.now(), seances: lire() }, null, 1);
+    var nom = 'tennis-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json';
+    var fichier;
+    try { fichier = new File([donnees], nom, { type: 'application/json' }); } catch (e) { fichier = null; }
+    if (fichier && navigator.canShare && navigator.canShare({ files: [fichier] })) {
+      navigator.share({ files: [fichier], title: 'Sauvegarde Tennis Stats' }).catch(function () {});
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([donnees], { type: 'application/json' }));
+    a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Sauvegarde téléchargée');
+  });
+
+  document.getElementById('fichier-import').addEventListener('change', function (e) {
+    var f = e.target.files[0];
+    if (!f) { return; }
+    var r = new FileReader();
+    r.onload = function () {
+      try {
+        var d = JSON.parse(r.result), arr = Array.isArray(d) ? d : d.seances;
+        if (!Array.isArray(arr)) { throw new Error(); }
+        var liste = lire(), ids = {}, ajout = 0;
+        liste.forEach(function (x) { ids[x.t] = true; });
+        arr.forEach(function (x) {
+          if (x && typeof x.t === 'number' && !ids[x.t] && Array.isArray(x.histo)) { liste.push(x); ids[x.t] = true; ajout++; }
+        });
+        ecrire(liste);
+        afficher();
+        toast(ajout + ' séance' + (ajout > 1 ? 's' : '') + ' importée' + (ajout > 1 ? 's' : ''));
+      } catch (err) { toast('Fichier de sauvegarde invalide'); }
+      e.target.value = '';
+    };
+    r.readAsText(f);
+  });
+
+  var minuteurToast;
+  function toast(msg) {
+    var t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('visible');
+    clearTimeout(minuteurToast);
+    minuteurToast = setTimeout(function () { t.classList.remove('visible'); }, 2600);
+  }
+
+  // ---------- Arrivée depuis le QR code de la montre ----------
+  var params = new URLSearchParams(location.search);
+  if (params.has('s')) {
+    var nouvelle = decoder(params.get('s'));
+    if (!nouvelle) { setTimeout(function () { toast('QR code illisible'); }, 300); }
+    else {
+      var res = ajouter(nouvelle);
+      selection = nouvelle.t;
+      setTimeout(function () {
+        toast(res === 'ok' ? 'Séance ajoutée à ton historique' : (res === 'doublon' ? 'Séance déjà enregistrée' : 'Erreur d’enregistrement'));
+      }, 300);
+    }
+    history.replaceState(null, '', location.pathname);
+  }
+
+  afficher();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
