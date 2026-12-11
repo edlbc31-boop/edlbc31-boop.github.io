@@ -73,7 +73,7 @@
   <div class="ico" style="background:#0d2a3a">
     <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#4fc3f7" stroke-width="2" stroke-linecap="round"><path d="M3 9c2 0 2-1.5 4.5-1.5S10 9 12 9s2-1.5 4.5-1.5S19 9 21 9"/><path d="M12 12v8M9 17l3 3 3-3"/></svg>
   </div>
-  <div><b>Journal de plongée</b><small>Profondeur, durée, sites</small></div>
+  <div><b>Journal de plongée</b><small id="resume-plongee">Apnée et bouteille, profils, paliers</small></div>
   <span class="badge">Bientôt</span>
 </a>
 
@@ -112,6 +112,15 @@
     if (t.length) {
       var coups = t.reduce(function (a, s) { return a + s.coups; }, 0);
       document.getElementById('resume-tennis').textContent = t.length + ' séance' + (t.length > 1 ? 's' : '') + ' · ' + coups + ' coups';
+    }
+  } catch (e) {}
+
+  // Résumé plongée sur la carte
+  try {
+    var pl = JSON.parse(localStorage.getItem('plongee.journal')) || [];
+    if (pl.length) {
+      var pmax = pl.reduce(function (a, s) { return Math.max(a, s.prof || 0); }, 0);
+      document.getElementById('resume-plongee').textContent = pl.length + ' plongée' + (pl.length > 1 ? 's' : '') + ' · max ' + String(Math.round(pmax * 10) / 10).replace('.', ',') + ' m';
     }
   } catch (e) {}
 
