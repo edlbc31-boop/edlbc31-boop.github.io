@@ -515,6 +515,10 @@
   var zone = document.getElementById('ateliers');
   var affichage = document.getElementById('code-montre');
   var POIDS_DEFAUT = { P: 102, L: 78, F: 24, S: 20, W: 6 };
+  var DEFAUTS = {
+    R: [500, 0], K: [500, 0], P: [25, 102], L: [25, 78], B: [40, 0],
+    A: [500, 0], F: [100, 24], S: [50, 20], W: [50, 6]
+  };
   function generer() {
     var lignes = [];
     zone.querySelectorAll('.atelier').forEach(function (r) {
@@ -547,6 +551,13 @@
       '<input type="number" min="0" step="1" value="' + poids + '" aria-label="Poids en kg">' +
       '<button type="button" aria-label="Retirer">✕</button>';
     d.querySelectorAll('select, input').forEach(function (e) { e.addEventListener('input', generer); });
+    d.querySelector('select').addEventListener('change', function (e) {
+      var def = DEFAUTS[e.target.value];
+      var champs = d.querySelectorAll('input');
+      champs[0].value = def[0];
+      champs[1].value = def[1];
+      generer();
+    });
     d.querySelector('button').addEventListener('click', function () { d.remove(); generer(); });
     zone.appendChild(d);
     generer();
