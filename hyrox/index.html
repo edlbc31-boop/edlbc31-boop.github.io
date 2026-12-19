@@ -111,6 +111,10 @@
   .atelier select { flex: 1; min-width: 0; }
   .atelier input { width: 76px; }
   .atelier button { padding: 10px 13px; }
+  .entetes { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--doux); margin-bottom: 4px; }
+  .entetes span:first-child { flex: 1; }
+  .col-qte, .col-poids { width: 76px; text-align: center; }
+  .col-x { width: 44px; }
   .code-montre { font-size: 22px; letter-spacing: 1px; text-align: center; word-break: break-all; background: var(--fond); border: 1.5px dashed var(--accent); border-radius: 16px; padding: 14px; margin: 14px 0 10px; }
 
 </style>
@@ -132,11 +136,13 @@
   <h2>Configurer une séance pour la montre</h2>
   <div class="carte">
     <p class="sous-titre">Compose ton entraînement atelier par atelier, dans l'ordre que tu veux. Quantité en mètres, ou en répétitions pour burpees et wall balls. Poids en kg, 0 si aucun.</p>
+    <div class="atelier entetes"><span>Atelier</span><span class="col-qte">Quantité</span><span class="col-poids">Poids (kg)</span><span class="col-x"></span></div>
     <div id="ateliers"></div>
     <div class="boutons">
       <button id="btn-ajouter-atelier">+ Atelier</button>
       <button id="btn-seance-type">Séance type réduite</button>
     </div>
+    <label class="sous-titre" style="display:block;margin-top:12px"><input type="checkbox" id="course-entre" checked> Course de 500 m entre chaque atelier (code plus court)</label>
     <div class="code-montre num" id="code-montre"></div>
     <div class="boutons">
       <button id="btn-copier-code" class="principal">Copier le code</button>
@@ -508,14 +514,27 @@
   ];
   var zone = document.getElementById('ateliers');
   var affichage = document.getElementById('code-montre');
+  var POIDS_DEFAUT = { P: 102, L: 78, F: 24, S: 20, W: 6 };
   function generer() {
-    var parts = [];
+    var lignes = [];
     zone.querySelectorAll('.atelier').forEach(function (r) {
       var champs = r.querySelectorAll('select, input');
-      var poids = parseInt(champs[2].value, 10) || 0;
-      parts.push(champs[0].value + (parseInt(champs[1].value, 10) || 0) + (poids > 0 ? 'x' + poids : ''));
+      lignes.push({ t: champs[0].value, q: parseInt(champs[1].value, 10) || 0, p: parseInt(champs[2].value, 10) || 0 });
     });
-    affichage.textContent = parts.join('-');
+    var entre = document.getElementById('course-entre').checked;
+    if (entre) {
+      lignes = lignes.filter(function (l) { return l.t !== 'R'; });
+    }
+    var code = entre && lignes.length ? 'R5+' : '';
+    lignes.forEach(function (l) {
+      var q = l.q;
+      if ((l.t === 'R' || l.t === 'K' || l.t === 'A') && q % 100 === 0 && q >= 100 && q <= 1000) {
+        q = q === 1000 ? 0 : q / 100;
+      }
+      code += l.t + q;
+      if (l.p > 0 && l.p !== POIDS_DEFAUT[l.t]) { code += 'x' + l.p; }
+    });
+    affichage.textContent = code || 'Ajoute un atelier';
   }
   function ajouter(type, qte, poids) {
     var d = document.createElement('div');
@@ -534,16 +553,15 @@
   }
   function seanceType() {
     zone.innerHTML = '';
-    [['R',500,0],['K',500,0],['R',500,0],['P',25,102],['R',500,0],['B',40,0],['R',500,0],
-     ['A',500,0],['R',500,0],['F',100,24],['R',500,0],['S',50,20],['R',500,0],['W',50,6]
-    ].forEach(function (a) { ajouter(a[0], a[1], a[2]); });
+    [['K',500,0],['P',25,102],['B',40,0],['A',500,0],['F',100,24],['S',50,20],['W',50,6]].forEach(function (a) { ajouter(a[0], a[1], a[2]); });
   }
   document.getElementById('btn-ajouter-atelier').addEventListener('click', function () { ajouter('R', 500, 0); });
   document.getElementById('btn-seance-type').addEventListener('click', seanceType);
+  document.getElementById('course-entre').addEventListener('change', generer);
   document.getElementById('btn-copier-code').addEventListener('click', function () {
     if (navigator.clipboard) { navigator.clipboard.writeText(affichage.textContent); }
   });
-  seanceType();
+  generer();
 })();
 </script>
 </body>
