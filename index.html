@@ -46,6 +46,30 @@
     background: #f2f4f1; color: #111; font-weight: 600; padding: 12px 18px; border-radius: 14px; transition: transform .3s; max-width: 90%; text-align: center;
   }
   .toast.visible { transform: translateX(-50%) translateY(0); }
+
+  /* ===== Refonte design 19/12/2026 ===== */
+  body {
+    background:
+      radial-gradient(640px 320px at 85% -80px, rgba(215,255,60,.14), transparent 70%),
+      radial-gradient(520px 280px at -10% 35%, rgba(79,216,255,.08), transparent 70%),
+      radial-gradient(520px 280px at 110% 75%, rgba(255,138,60,.09), transparent 70%),
+      var(--fond);
+    min-height: 100vh;
+  }
+  h1 { font-size: 32px; font-weight: 700; letter-spacing: .5px; }
+  .appli {
+    background: linear-gradient(160deg, #1b201c, #121413);
+    border: 1px solid var(--trait);
+    border-radius: 24px; padding: 18px; margin-bottom: 14px; min-height: 88px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.45);
+    transition: transform .12s ease, border-color .12s ease;
+  }
+  .appli:active { transform: scale(.985); }
+  .appli .ico { width: 60px; height: 60px; border-radius: 18px; }
+  .appli b { font-size: 19px; }
+  .appli small { font-size: 14px; }
+  .carte { background: linear-gradient(160deg, #1a1e1b, #121413); border: 1px solid var(--trait); border-radius: 24px; box-shadow: 0 10px 28px rgba(0,0,0,.45); }
+  button.principal { background: linear-gradient(135deg, #d7ff3c, #a8e063); border: none; color: #111; font-weight: 700; box-shadow: 0 6px 18px rgba(215,255,60,.3); }
 </style>
 </head>
 <body>

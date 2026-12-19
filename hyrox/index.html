@@ -117,6 +117,40 @@
   .col-x { width: 44px; }
   .code-montre { font-size: 22px; letter-spacing: 1px; text-align: center; word-break: break-all; background: var(--fond); border: 1.5px dashed var(--accent); border-radius: 16px; padding: 14px; margin: 14px 0 10px; }
 
+
+  /* ===== Refonte design 19/12/2026 ===== */
+  body {
+    background:
+      radial-gradient(600px 300px at 85% -60px, color-mix(in srgb, var(--accent, #d7ff3c) 16%, transparent), transparent 70%),
+      radial-gradient(500px 260px at -10% 30%, rgba(79,216,255,.07), transparent 70%),
+      var(--fond);
+    min-height: 100vh;
+  }
+  header h1 { font-size: 30px; font-weight: 700; letter-spacing: 4px; }
+  header p { font-size: 14px; margin-top: 2px; }
+  h2 { color: var(--accent, #d7ff3c); letter-spacing: 3px; }
+  .carte, .stat, .record, .liste li {
+    background: linear-gradient(160deg, #1a1e1b, #121413);
+    border: 1px solid var(--trait);
+    box-shadow: 0 10px 28px rgba(0,0,0,.45);
+  }
+  .carte { border-radius: 26px; padding: 20px; }
+  .stat b, .record b { font-weight: 600; }
+  button, .bouton-fichier { transition: transform .12s ease, filter .12s ease; }
+  button:active, .bouton-fichier:active { transform: scale(.97); }
+  button.principal {
+    background: linear-gradient(135deg, var(--accent, #d7ff3c), color-mix(in srgb, var(--accent, #d7ff3c) 65%, #ffffff));
+    border: none; box-shadow: 0 6px 18px color-mix(in srgb, var(--accent, #d7ff3c) 35%, transparent);
+  }
+  select, input { outline: none; }
+  select:focus, input:focus { border-color: var(--accent, #d7ff3c) !important; }
+  /* Nom d'exercice toujours en entier : le sélecteur prend toute la largeur */
+  .ligne-exo, .atelier { flex-wrap: wrap; background: rgba(255,255,255,.025); border: 1px solid var(--trait); border-radius: 18px; padding: 10px; margin-bottom: 10px; }
+  .ligne-exo select, .atelier select { flex: 1 1 100%; width: 100%; font-size: 17px; font-weight: 600; }
+  .ligne-exo input, .atelier input { flex: 1; width: auto; text-align: center; font-size: 17px; }
+  .entetes { background: none; border: none; padding: 0 10px; margin-bottom: 2px; }
+  .entetes span:first-child { flex: 1 1 100%; }
+  .entetes .c, .entetes .col-qte, .entetes .col-poids { flex: 1; width: auto; }
 </style>
 </head>
 <body>
