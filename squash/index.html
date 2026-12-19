@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
-  :root {
+  :root { --accent: #ffd23f;
     --fond: #0c0c0b;
     --carte: #181816;
     --carte2: #21211e;
@@ -117,6 +117,38 @@
   }
   .toast.visible { transform: translateX(-50%) translateY(0); }
   .note { color: var(--doux); font-size: 12px; margin-top: 10px; }
+
+  /* ===== Refonte design 19/12/2026 ===== */
+  body {
+    background:
+      radial-gradient(600px 300px at 85% -60px, color-mix(in srgb, var(--accent, #d7ff3c) 16%, transparent), transparent 70%),
+      radial-gradient(500px 260px at -10% 30%, rgba(79,216,255,.07), transparent 70%),
+      var(--fond);
+    min-height: 100vh;
+  }
+  header h1, h1 { font-size: 30px; font-weight: 700; letter-spacing: 2px; }
+  h2 { color: var(--accent, #d7ff3c); letter-spacing: 3px; }
+  .carte, .stat, .record, .liste li, .carte-stat {
+    background: linear-gradient(160deg, #1a1e1b, #121413) !important;
+    border: 1px solid var(--trait, #2a2e2b);
+    box-shadow: 0 10px 28px rgba(0,0,0,.45);
+    border-radius: 24px;
+  }
+  button, .bouton-fichier { transition: transform .12s ease; }
+  button:active, .bouton-fichier:active { transform: scale(.97); }
+  button.principal {
+    background: linear-gradient(135deg, var(--accent, #d7ff3c), color-mix(in srgb, var(--accent, #d7ff3c) 60%, #ffffff)) !important;
+    border: none !important; color: #111 !important; font-weight: 700;
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--accent, #d7ff3c) 35%, transparent);
+  }
+  select:focus, input:focus { border-color: var(--accent, #d7ff3c) !important; outline: none; }
+  /* Graphes stylés façon résultats Hyrox */
+  svg { filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+  svg rect { rx: 6; }
+  svg polyline, svg path.ligne { stroke-linejoin: round; stroke-linecap: round; }
+  .logo-sport { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; vertical-align: middle; margin-right: 12px; box-shadow: 0 8px 20px rgba(0,0,0,.45); }
+  /* Allègement : les longues explications disparaissent */
+  .note-longue { display: none; }
 </style>
 </head>
 <body>
@@ -125,7 +157,7 @@
 <header>
   <img src="icon-192.png" alt="">
   <div>
-    <h1>Squash Stats</h1>
+    <h1><span class="logo-sport" style="background:#2a2510"><svg viewBox="0 0 24 24" width="32" height="32"><circle cx="13" cy="12" r="8.5" fill="#1b1b19" stroke="#55554d"/><circle cx="11.6" cy="14.6" r="1.1" fill="#ffd23f"/><circle cx="14.4" cy="14.6" r="1.1" fill="#ffd23f"/><path d="M1.5 8.5h2.5M1 12h2.5M1.5 15.5h2" stroke="#ffd23f" stroke-width="1.6" stroke-linecap="round"/></svg></span>Squash Stats</h1>
     <p id="resume-global">Historique de tes matchs</p>
   </div>
 </header>
@@ -143,7 +175,7 @@
       <input id="code-manuel" placeholder="Coller un code de match (1.xxx…)" autocomplete="off">
       <button id="btn-code">Ajouter</button>
     </div>
-    <p class="note">Tes données restent uniquement sur ce téléphone. Exporte-les de temps en temps (Google Drive, e-mail…) pour ne rien perdre.</p>
+    
   </div>
 </section>
 
