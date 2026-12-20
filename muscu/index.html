@@ -123,6 +123,12 @@
   <h2>Configurer une séance pour la montre</h2>
   <div class="carte">
     <div class="ligne-exo entetes"><span>Exercice</span><span class="c">Séries</span><span class="c">Reps</span><span class="c">Poids</span><span class="c">Repos (s)</span><span class="x"></span></div>
+    <div class="boutons" id="config-categories" style="margin-bottom:12px">
+      <button data-cat="push">Push</button>
+      <button data-cat="pull">Pull</button>
+      <button data-cat="legs">Legs</button>
+      <button id="btn-derniere" class="principal" style="display:none"></button>
+    </div>
     <div id="config-lignes"></div>
     <div class="boutons">
       <button id="btn-config-ajouter">+ Exercice</button>
@@ -296,8 +302,11 @@
   function ajouterLigne(idx) {
     var d = document.createElement('div');
     d.className = 'ligne-exo';
-    d.innerHTML = '<select>' + EXOS.map(function (n, i) {
-        return '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + n + '</option>';
+    var groupes = [['Push', [0,3,4,10,11]], ['Pull', [2,5,6]], ['Legs', [1,7,8,9]]];
+    d.innerHTML = '<select>' + groupes.map(function (g) {
+        return '<optgroup label="' + g[0] + '">' + g[1].map(function (i) {
+          return '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + EXOS[i] + '</option>';
+        }).join('') + '</optgroup>';
       }).join('') + '</select>' +
       '<input type="number" min="1" value="3" aria-label="Séries">' +
       '<input type="number" min="1" value="10" aria-label="Répétitions">' +
@@ -382,8 +391,11 @@
   function ajouter(idx) {
     var d = document.createElement('div');
     d.className = 'ligne-exo';
-    d.innerHTML = '<select>' + EXOS.map(function (n, i) {
-        return '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + n + '</option>';
+    var groupes = [['Push', [0,3,4,10,11]], ['Pull', [2,5,6]], ['Legs', [1,7,8,9]]];
+    d.innerHTML = '<select>' + groupes.map(function (g) {
+        return '<optgroup label="' + g[0] + '">' + g[1].map(function (i) {
+          return '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + EXOS[i] + '</option>';
+        }).join('') + '</optgroup>';
       }).join('') + '</select>' +
       '<input type="number" min="1" value="3"><input type="number" min="1" value="10">' +
       '<input type="number" min="0" step="0.5" value="' + POIDS[idx] + '">' +
@@ -402,6 +414,51 @@
   document.getElementById('btn-config-copier').addEventListener('click', function () {
     if (navigator.clipboard) { navigator.clipboard.writeText(affichage.textContent); }
   });
+  var categorie = 'push';
+  var btnDerniere = document.getElementById('btn-derniere');
+  function majBoutonDerniere() {
+    var sauve = localStorage.getItem('muscu.config.' + categorie);
+    if (sauve) {
+      btnDerniere.textContent = 'Utiliser ma dernière séance ' + categorie.charAt(0).toUpperCase() + categorie.slice(1);
+      btnDerniere.style.display = '';
+    } else {
+      btnDerniere.style.display = 'none';
+    }
+  }
+  function sauverConfig() {
+    var lignes = [];
+    zone.querySelectorAll('.ligne-exo').forEach(function (r) {
+      var c = r.querySelectorAll('select, input');
+      lignes.push([parseInt(c[0].value, 10), c[1].value, c[2].value, c[3].value, c[4].value]);
+    });
+    if (lignes.length) {
+      localStorage.setItem('muscu.config.' + categorie, JSON.stringify(lignes));
+    }
+  }
+  var genererBase = generer;
+  generer = function () { genererBase(); sauverConfig(); };
+  document.querySelectorAll('#config-categories button[data-cat]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      categorie = b.getAttribute('data-cat');
+      document.querySelectorAll('#config-categories button[data-cat]').forEach(function (x) {
+        x.classList.toggle('principal', x === b);
+      });
+      majBoutonDerniere();
+    });
+  });
+  document.querySelector('#config-categories button[data-cat="push"]').classList.add('principal');
+  btnDerniere.addEventListener('click', function () {
+    var sauve = localStorage.getItem('muscu.config.' + categorie);
+    if (!sauve) { return; }
+    zone.innerHTML = '';
+    JSON.parse(sauve).forEach(function (l) {
+      ajouter(l[0]);
+      var champs = zone.lastChild.querySelectorAll('input');
+      champs[0].value = l[1]; champs[1].value = l[2]; champs[2].value = l[3]; champs[3].value = l[4];
+    });
+    generer();
+  });
+  majBoutonDerniere();
   generer();
 })();
 </script>
