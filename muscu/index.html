@@ -166,8 +166,8 @@
 (function () {
   'use strict';
   var CLE = 'muscu.seances.v1';
-  var EXOS = ['Pompes','Squats','Curl biceps','Développé couché','Développé épaules','Tirage horizontal','Rowing haltère','Soulevé de terre','Fentes','Hip thrust','Élévations latérales','Triceps'];
-  var POIDS_DEFAUT = [0,0,10,40,20,35,16,60,10,50,8,20];
+  var EXOS = ["Pompes", "Développé couché", "Développé incliné", "Développé décliné", "Écarté haltères", "Dips", "Développé épaules", "Élévations latérales", "Élévations frontales", "Oiseau", "Triceps poulie", "Barre au front", "Extension triceps haltère", "Pompes diamant", "Tractions", "Tirage vertical", "Tirage horizontal", "Rowing barre", "Rowing haltère", "Rowing T-bar", "Face pull", "Curl biceps", "Curl marteau", "Curl incliné", "Curl barre", "Shrugs", "Squats", "Squat barre", "Presse à cuisses", "Soulevé de terre", "Soulevé de terre roumain", "Fentes", "Fentes bulgares", "Hip thrust", "Leg extension", "Leg curl", "Mollets debout", "Mollets assis", "Goblet squat", "Step-up", "Crunch", "Relevé de jambes", "Planche", "Gainage latéral", "Russian twist", "Ab wheel", "Mountain climbers", "Burpees"];
+  var POIDS_DEFAUT = [0, 40, 30, 40, 14, 0, 20, 8, 8, 8, 25, 25, 12, 0, 0, 50, 35, 40, 16, 35, 20, 10, 10, 8, 20, 24, 0, 60, 100, 60, 50, 10, 12, 50, 40, 35, 40, 30, 16, 10, 0, 0, 0, 0, 8, 0, 0, 0];
 
   function charger() {
     try { return JSON.parse(localStorage.getItem(CLE)) || []; } catch (e) { return []; }
@@ -302,7 +302,7 @@
   function ajouterLigne(idx) {
     var d = document.createElement('div');
     d.className = 'ligne-exo';
-    var groupes = [['Push', [0,3,4,10,11]], ['Pull', [2,5,6]], ['Legs', [1,7,8,9]]];
+    var groupes = [['Push', [0,1,2,3,4,5,6,7,8,9,10,11,12,13]], ['Pull', [14,15,16,17,18,19,20,21,22,23,24,25]], ['Legs', [26,27,28,29,30,31,32,33,34,35,36,37,38,39]], ['Core', [40,41,42,43,44,45,46,47]]];
     d.innerHTML = '<select>' + groupes.map(function (g) {
         return '<optgroup label="' + g[0] + '">' + g[1].map(function (i) {
           return '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + EXOS[i] + '</option>';
@@ -375,15 +375,15 @@
 
 <script>
 (function () {
-  var EXOS = ['Pompes','Squats','Curl biceps','Développé couché','Développé épaules','Tirage horizontal','Rowing haltère','Soulevé de terre','Fentes','Hip thrust','Élévations latérales','Triceps'];
-  var POIDS = [0,0,10,40,20,35,16,60,10,50,8,20];
+  var EXOS = ["Pompes", "Développé couché", "Développé incliné", "Développé décliné", "Écarté haltères", "Dips", "Développé épaules", "Élévations latérales", "Élévations frontales", "Oiseau", "Triceps poulie", "Barre au front", "Extension triceps haltère", "Pompes diamant", "Tractions", "Tirage vertical", "Tirage horizontal", "Rowing barre", "Rowing haltère", "Rowing T-bar", "Face pull", "Curl biceps", "Curl marteau", "Curl incliné", "Curl barre", "Shrugs", "Squats", "Squat barre", "Presse à cuisses", "Soulevé de terre", "Soulevé de terre roumain", "Fentes", "Fentes bulgares", "Hip thrust", "Leg extension", "Leg curl", "Mollets debout", "Mollets assis", "Goblet squat", "Step-up", "Crunch", "Relevé de jambes", "Planche", "Gainage latéral", "Russian twist", "Ab wheel", "Mountain climbers", "Burpees"];
+  var POIDS = [0, 40, 30, 40, 14, 0, 20, 8, 8, 8, 25, 25, 12, 0, 0, 50, 35, 40, 16, 35, 20, 10, 10, 8, 20, 24, 0, 60, 100, 60, 50, 10, 12, 50, 40, 35, 40, 30, 16, 10, 0, 0, 0, 0, 8, 0, 0, 0];
   var zone = document.getElementById('config-lignes');
   var affichage = document.getElementById('config-code');
   function generer() {
     var parts = [];
     zone.querySelectorAll('.ligne-exo').forEach(function (r) {
       var c = r.querySelectorAll('select, input');
-      var lettre = String.fromCharCode(65 + parseInt(c[0].value, 10));
+      var lettre = ('0' + c[0].value).slice(-2);
       parts.push(lettre + c[1].value + 'x' + c[2].value + 'x' + c[3].value + 'r' + c[4].value);
     });
     affichage.textContent = parts.join('-') || 'Ajoute un exercice';
@@ -391,7 +391,7 @@
   function ajouter(idx) {
     var d = document.createElement('div');
     d.className = 'ligne-exo';
-    var groupes = [['Push', [0,3,4,10,11]], ['Pull', [2,5,6]], ['Legs', [1,7,8,9]]];
+    var groupes = [['Push', [0,1,2,3,4,5,6,7,8,9,10,11,12,13]], ['Pull', [14,15,16,17,18,19,20,21,22,23,24,25]], ['Legs', [26,27,28,29,30,31,32,33,34,35,36,37,38,39]], ['Core', [40,41,42,43,44,45,46,47]]];
     d.innerHTML = '<select>' + groupes.map(function (g) {
         return '<optgroup label="' + g[0] + '">' + g[1].map(function (i) {
           return '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + EXOS[i] + '</option>';
