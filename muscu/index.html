@@ -118,6 +118,20 @@
 
 <div id="contenu"></div>
 
+
+<section>
+  <h2>Configurer une séance pour la montre</h2>
+  <div class="carte">
+    <div class="ligne-exo entetes"><span>Exercice</span><span class="c">Séries</span><span class="c">Reps</span><span class="c">Poids</span><span class="c">Repos (s)</span><span class="x"></span></div>
+    <div id="config-lignes"></div>
+    <div class="boutons">
+      <button id="btn-config-ajouter">+ Exercice</button>
+      <button id="btn-config-copier" class="principal">Copier le code</button>
+    </div>
+    <div class="code-montre num" id="config-code" style="font-size:22px;text-align:center;word-break:break-all;border:1.5px dashed var(--accent);border-radius:16px;padding:14px;margin-top:14px"></div>
+  </div>
+</section>
+
 <section>
   <h2>Ajouter une séance</h2>
   <div class="carte">
@@ -349,5 +363,47 @@
 </script>
 
 
+
+<script>
+(function () {
+  var EXOS = ['Pompes','Squats','Curl biceps','Développé couché','Développé épaules','Tirage horizontal','Rowing haltère','Soulevé de terre','Fentes','Hip thrust','Élévations latérales','Triceps'];
+  var POIDS = [0,0,10,40,20,35,16,60,10,50,8,20];
+  var zone = document.getElementById('config-lignes');
+  var affichage = document.getElementById('config-code');
+  function generer() {
+    var parts = [];
+    zone.querySelectorAll('.ligne-exo').forEach(function (r) {
+      var c = r.querySelectorAll('select, input');
+      var lettre = String.fromCharCode(65 + parseInt(c[0].value, 10));
+      parts.push(lettre + c[1].value + 'x' + c[2].value + 'x' + c[3].value + 'r' + c[4].value);
+    });
+    affichage.textContent = parts.join('-') || 'Ajoute un exercice';
+  }
+  function ajouter(idx) {
+    var d = document.createElement('div');
+    d.className = 'ligne-exo';
+    d.innerHTML = '<select>' + EXOS.map(function (n, i) {
+        return '<option value="' + i + '"' + (i === idx ? ' selected' : '') + '>' + n + '</option>';
+      }).join('') + '</select>' +
+      '<input type="number" min="1" value="3"><input type="number" min="1" value="10">' +
+      '<input type="number" min="0" step="0.5" value="' + POIDS[idx] + '">' +
+      '<input type="number" min="0" step="15" value="90">' +
+      '<button type="button">✕</button>';
+    d.querySelectorAll('select, input').forEach(function (e) { e.addEventListener('input', generer); });
+    d.querySelector('select').addEventListener('change', function (e) {
+      d.querySelectorAll('input')[2].value = POIDS[parseInt(e.target.value, 10)];
+      generer();
+    });
+    d.querySelector('button').addEventListener('click', function () { d.remove(); generer(); });
+    zone.appendChild(d);
+    generer();
+  }
+  document.getElementById('btn-config-ajouter').addEventListener('click', function () { ajouter(3); });
+  document.getElementById('btn-config-copier').addEventListener('click', function () {
+    if (navigator.clipboard) { navigator.clipboard.writeText(affichage.textContent); }
+  });
+  generer();
+})();
+</script>
 </body>
 </html>
