@@ -197,7 +197,8 @@
     <label class="sous-titre" style="display:block;margin-top:12px"><input type="checkbox" id="course-entre" checked> Course de 500 m entre chaque atelier (code plus court)</label>
     <div class="code-montre num" id="code-montre"></div>
     <div class="boutons">
-      <button id="btn-copier-code" class="principal">Copier le code</button>
+      <button id="btn-envoyer-montre" class="principal">Envoyer à la montre</button>
+      <button id="btn-copier-code">Copier le code</button>
     </div>
     
   </div>
@@ -621,6 +622,14 @@
   document.getElementById('btn-ajouter-atelier').addEventListener('click', function () { ajouter('R', 500, 0); });
   document.getElementById('btn-seance-type').addEventListener('click', seanceType);
   document.getElementById('course-entre').addEventListener('change', generer);
+  document.getElementById('btn-envoyer-montre').addEventListener('click', function () {
+    var btn = this;
+    btn.textContent = 'Envoi...';
+    fetch('https://kvdb.io/AUzP2aCxZnj1SMz27crSp/hyrox', { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: affichage.textContent }) })
+      .then(function (r) { btn.textContent = r.ok ? 'Envoyé ✓' : 'Échec, réessaie'; })
+      .catch(function () { btn.textContent = 'Échec, réessaie'; });
+  });
   document.getElementById('btn-copier-code').addEventListener('click', function () {
     if (navigator.clipboard) { navigator.clipboard.writeText(affichage.textContent); }
   });

@@ -132,7 +132,8 @@
     <div id="config-lignes"></div>
     <div class="boutons">
       <button id="btn-config-ajouter">+ Exercice</button>
-      <button id="btn-config-copier" class="principal">Copier le code</button>
+      <button id="btn-config-envoyer" class="principal">Envoyer à la montre</button>
+      <button id="btn-config-copier">Copier le code</button>
     </div>
     <div class="code-montre num" id="config-code" style="font-size:22px;text-align:center;word-break:break-all;border:1.5px dashed var(--accent);border-radius:16px;padding:14px;margin-top:14px"></div>
   </div>
@@ -411,6 +412,14 @@
     generer();
   }
   document.getElementById('btn-config-ajouter').addEventListener('click', function () { ajouter(3); });
+  document.getElementById('btn-config-envoyer').addEventListener('click', function () {
+    var btn = this;
+    btn.textContent = 'Envoi...';
+    fetch('https://kvdb.io/AUzP2aCxZnj1SMz27crSp/muscu', { method: 'PUT', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: affichage.textContent }) })
+      .then(function (r) { btn.textContent = r.ok ? 'Envoyé ✓' : 'Échec, réessaie'; })
+      .catch(function () { btn.textContent = 'Échec, réessaie'; });
+  });
   document.getElementById('btn-config-copier').addEventListener('click', function () {
     if (navigator.clipboard) { navigator.clipboard.writeText(affichage.textContent); }
   });
