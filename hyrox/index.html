@@ -185,6 +185,24 @@
 <div id="contenu"></div>
 
 <section>
+  <h2>Estimation course complète · Open hommes</h2>
+  <div class="carte">
+    <div class="entete-seance"><strong>Séance du 22 décembre</strong><span>Row · Farmer · Run</span></div>
+    <div class="total num">1:26:50<small>estimation centrale · fourchette 1:23 – 1:31</small></div>
+    <div id="gaussienne"></div>
+    <p class="note">Distribution Open hommes, 602 589 résultats saisons 3 à 9 : médiane 1:27:39, top 25 % sous 1:17:49, top 10 % sous 1:10:42. Ton estimation te place juste devant la médiane, environ dans les 46 % les plus rapides. Objectif 1:30 : devant environ 44 % du peloton.</p>
+    <ul class="segments">
+      <li><span class="nom run">Course 8 km<small>5:35/km compromis</small></span><span class="temps num">44:40</span><span class="ecart">51 %</span></li>
+      <li><span class="nom">Stations<small>ski, sleds, burpees, row, farmer, lunges, wall balls</small></span><span class="temps num">36:10</span><span class="ecart">42 %</span></li>
+      <li><span class="nom">Roxzone<small>transitions</small></span><span class="temps num">6:00</span><span class="ecart">7 %</span></li>
+    </ul>
+    <p class="note"><b>Ce que dit ta séance.</b> Run en progression 5:30 → 5:00/km : tu as de la marge. Rameur régulier ~2:03/500 m après un départ trop rapide à 1:46. Farmer 24 kg stable, grip en limite sur le dernier bloc.</p>
+    <p class="note"><b>Lois utiles.</b> Distribution log-normale : longue traîne lente, quelques minutes gagnées près de la médiane font sauter beaucoup de places. Loi de fatigue : en course, les runs ralentissent, le 8e est le plus lent du peloton. Pareto : course + roxzone ≈ 58 % du temps, c’est là que se gagne le sub 1:30. Rendements décroissants : partir 15 s trop vite au rameur coûte plus cher ensuite que ça ne rapporte.</p>
+    <p class="note">Hypothèses : sled push 3:30, sled pull 3:00, burpees 5:30, lunges 5:00, wall balls 6:30, stations non testées dans cette séance. Estimation, pas un temps garanti.</p>
+  </div>
+</section>
+
+<section>
   <h2>Configurer une séance pour la montre</h2>
   <div class="carte">
     
@@ -638,5 +656,47 @@
 </script>
 
 
+<script>
+(function(){
+  // Courbe de distribution Open hommes (approximation log-normale, médiane 1:27:39)
+  var W=320,H=180,g=14,dr=14,haut=28,bas=146;
+  var mu=Math.log(87.65), sigma=0.185;
+  function dens(m){var z=(Math.log(m)-mu)/sigma;return Math.exp(-z*z/2)/(m*sigma);}
+  var max=0; for(var m=55;m<=140;m++){max=Math.max(max,dens(m));}
+  function X(m){return g+(m-55)/85*(W-g-dr);}
+  function Y(m){return bas-dens(m)/max*(bas-haut);}
+  var pts=[]; for(var m2=55;m2<=140;m2+=1){pts.push(X(m2).toFixed(1)+','+Y(m2).toFixed(1));}
+  function marque(min,label,couleur,dy,dx){
+    return '<line x1="'+X(min)+'" y1="'+(haut-8)+'" x2="'+X(min)+'" y2="'+bas+'" stroke="'+couleur+'" stroke-width="2"/>'+
+    '<text x="'+(X(min)+(dx||0))+'" y="'+dy+'" font-size="11" fill="'+couleur+'" text-anchor="middle" font-weight="600">'+label+'</text>';
+  }
+  var out='<polygon points="'+X(55)+','+bas+' '+pts.join(' ')+' '+X(140)+','+bas+'" fill="#d7ff3c" opacity=".10"/>';
+  out+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#8f968f" stroke-width="2"/>';
+  out+=marque(87.65,'médiane 1:27:39','#8f968f',16,34);
+  out+=marque(86.83,'toi ~1:26:50','#d7ff3c',16,-34);
+  out+=marque(90,'objectif 1:30','#7ce3a4',16);
+  [60,75,90,105,120].forEach(function(m){out+='<text x="'+X(m)+'" y="166" font-size="10.5" fill="#8f968f" text-anchor="middle">'+Math.floor(m/60)+':'+('0'+m%60).slice(-2)+'</text>';});
+  document.getElementById('gaussienne').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Distribution des temps Open hommes et position estimée">'+out+'</svg>';
+
+  // Séance du 22/12/2026 ajoutée une seule fois à l'historique local
+  try{
+    if(!localStorage.getItem('hyrox.seed.20261222')){
+      var liste=JSON.parse(localStorage.getItem('hyrox.seances.v1'))||[];
+      var t=new Date('2026-12-22T13:00:00').getTime();
+      if(!liste.some(function(x){return x.t===t;})){
+        var blocs=[],temps=[106,95,132,195,85,196,249,98,240,185,97,180,121,112,120];
+        [[500,400],[750,600],[1000,800],[750,600],[500,400]].forEach(function(b){
+          blocs.push({e:'w',q:b[0]},{e:'f',q:100},{e:'r',q:b[1]});
+        });
+        liste.push({t:t,prog:'l',nom:'Row Farmer Run',tours:1,blocs:blocs,temps:temps});
+        liste.sort(function(a,b){return a.t-b.t;});
+        localStorage.setItem('hyrox.seances.v1',JSON.stringify(liste));
+      }
+      localStorage.setItem('hyrox.seed.20261222','1');
+      location.reload();
+    }
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
