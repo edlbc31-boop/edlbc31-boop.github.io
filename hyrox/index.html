@@ -182,25 +182,28 @@
   </div>
 </header>
 
-<div id="contenu"></div>
-
 <section>
   <h2>Estimation course complète · Open hommes</h2>
   <div class="carte">
     <div class="entete-seance"><strong>Séance du 22 décembre</strong><span>Row · Farmer · Run</span></div>
     <div class="total num">1:26:50<small>estimation centrale · fourchette 1:23 – 1:31</small></div>
     <div id="gaussienne"></div>
+    <div class="entete-seance" style="margin-top:14px"><strong>Rowing 1 000 m</strong><span>toi 4:09 · médiane Open 4:58</span></div><div id="gauss-row"></div>
+    <div class="entete-seance" style="margin-top:14px"><strong>Farmers Carry 200 m</strong><span>toi ~3:20 projeté · médiane Open 2:24</span></div><div id="gauss-farmer"></div>
     <p class="note">Distribution Open hommes, 602 589 résultats saisons 3 à 9 : médiane 1:27:39, top 25 % sous 1:17:49, top 10 % sous 1:10:42. Ton estimation te place juste devant la médiane, environ dans les 46 % les plus rapides. Objectif 1:30 : devant environ 44 % du peloton.</p>
     <ul class="segments">
       <li><span class="nom run">Course 8 km<small>5:35/km compromis</small></span><span class="temps num">44:40</span><span class="ecart">51 %</span></li>
       <li><span class="nom">Stations<small>ski, sleds, burpees, row, farmer, lunges, wall balls</small></span><span class="temps num">36:10</span><span class="ecart">42 %</span></li>
       <li><span class="nom">Roxzone<small>transitions</small></span><span class="temps num">6:00</span><span class="ecart">7 %</span></li>
     </ul>
-    <p class="note"><b>Ce que dit ta séance.</b> Run en progression 5:30 → 5:00/km : tu as de la marge. Rameur régulier ~2:03/500 m après un départ trop rapide à 1:46. Farmer 24 kg stable, grip en limite sur le dernier bloc.</p>
-    <p class="note"><b>Lois utiles.</b> Distribution log-normale : longue traîne lente, quelques minutes gagnées près de la médiane font sauter beaucoup de places. Loi de fatigue : en course, les runs ralentissent, le 8e est le plus lent du peloton. Pareto : course + roxzone ≈ 58 % du temps, c’est là que se gagne le sub 1:30. Rendements décroissants : partir 15 s trop vite au rameur coûte plus cher ensuite que ça ne rapporte.</p>
+    <p class="note"><b>Points forts.</b> Rameur nettement au-dessus de la médiane Open, run qui accélère au lieu de s’écrouler, régularité sur les 5 blocs.</p>
+    <p class="note"><b>À améliorer.</b> Farmers Carry : c’est ton point faible, grip et vitesse de marche chargée. Départ rameur trop rapide. Stations jamais testées : sleds et wall balls décideront du sub 1:30.</p>
+    <p class="note"><b>Comment.</b> Farmer lourd 2×28-32 kg en séries courtes, suspensions et marche chargée chaque semaine, objectif tenir 200 m sans poser. Rameur : partir à 2:05/500 m, finir fort. Une séance sled + wall balls pour mesurer ce qui manque avant de viser un temps.</p>
     <p class="note">Hypothèses : sled push 3:30, sled pull 3:00, burpees 5:30, lunges 5:00, wall balls 6:30, stations non testées dans cette séance. Estimation, pas un temps garanti.</p>
   </div>
 </section>
+
+<div id="contenu"></div>
 
 <section>
   <h2>Configurer une séance pour la montre</h2>
@@ -676,6 +679,22 @@
   out+=marque(86.83,'toi ~1:26:50','#d7ff3c',16,-34);
   out+=marque(90,'objectif 1:30','#7ce3a4',16);
   [60,75,90,105,120].forEach(function(m){out+='<text x="'+X(m)+'" y="166" font-size="10.5" fill="#8f968f" text-anchor="middle">'+Math.floor(m/60)+':'+('0'+m%60).slice(-2)+'</text>';});
+  function courbeStation(id,med,p25,p75,toi,minA,maxA){
+    var sigma=(Math.log(p75)-Math.log(p25))/1.349, muS=Math.log(med);
+    function d(m){var z=(Math.log(m)-muS)/sigma;return Math.exp(-z*z/2)/(m*sigma);}
+    var mx=0;for(var m=minA;m<=maxA;m+=2){mx=Math.max(mx,d(m));}
+    function X(m){return 14+(m-minA)/(maxA-minA)*292;}
+    function Y(m){return 104-d(m)/mx*76;}
+    var pts=[];for(var m2=minA;m2<=maxA;m2+=2){pts.push(X(m2).toFixed(1)+','+Y(m2).toFixed(1));}
+    function f(sec){return Math.floor(sec/60)+':'+('0'+Math.round(sec%60)).slice(-2);}
+    var o='<polygon points="'+X(minA)+',104 '+pts.join(' ')+' '+X(maxA)+',104" fill="#d7ff3c" opacity=".10"/>';
+    o+='<polyline points="'+pts.join(' ')+'" fill="none" stroke="#8f968f" stroke-width="2"/>';
+    o+='<line x1="'+X(med)+'" y1="20" x2="'+X(med)+'" y2="104" stroke="#8f968f" stroke-width="2"/><text x="'+(X(med)+30)+'" y="14" font-size="11" fill="#8f968f" text-anchor="middle">médiane '+f(med)+'</text>';
+    o+='<line x1="'+X(toi)+'" y1="20" x2="'+X(toi)+'" y2="104" stroke="#d7ff3c" stroke-width="2"/><text x="'+(X(toi)+(toi<med?-30:30))+'" y="14" font-size="11" fill="#d7ff3c" text-anchor="middle" font-weight="600">toi '+f(toi)+'</text>';
+    document.getElementById(id).innerHTML='<svg viewBox="0 0 320 118" role="img">'+o+'</svg>';
+  }
+  courbeStation('gauss-row',298,281,319,249,210,390);
+  courbeStation('gauss-farmer',144,122,174,200,80,280);
   document.getElementById('gaussienne').innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Distribution des temps Open hommes et position estimée">'+out+'</svg>';
 
   // Séance du 22/12/2026 ajoutée une seule fois à l'historique local
