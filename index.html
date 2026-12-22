@@ -88,12 +88,31 @@
   }
   svg { filter: none !important; }
   .logo-sport { display: none !important; }
+  .dash { background:#141619; border:1px solid rgba(255,255,255,.06); border-radius:20px; padding:18px; margin-bottom:14px; }
+  .dash .etat { font-size:22px; font-weight:600; letter-spacing:-.3px; }
+  .dash .phrase { color:var(--doux); font-size:14px; margin:4px 0 14px; }
+  .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
+  .kpi { background:#1a1d20; border-radius:14px; padding:10px 6px; text-align:center; }
+  .kpi b { display:block; font-size:20px; font-weight:300; }
+  .kpi span { font-size:11px; color:var(--doux); text-transform:uppercase; letter-spacing:.6px; }
+  .semaine { display:flex; gap:6px; margin-bottom:14px; }
+  .jour { flex:1; text-align:center; font-size:11px; color:var(--doux); }
+  .jour i { display:block; height:34px; border-radius:9px; background:#1a1d20; margin-bottom:4px; font-style:normal; line-height:34px; font-size:15px; }
+  .jour.actif i { background:#d7ff3c; color:#111; font-weight:700; }
+  .jour.auj { color:var(--texte); }
+  .ach { display:flex; flex-wrap:wrap; gap:8px; }
+  .ach span { font-size:13px; border:1px solid rgba(215,255,60,.4); color:#d7ff3c; border-radius:999px; padding:6px 11px; }
+  .ach span.verrou { border-color:var(--trait); color:var(--doux); }
+  .objectif { margin-top:14px; font-size:14px; }
+  .objectif b { color:#d7ff3c; }
 </style>
 </head>
 <body>
 
 <h1>Mes applis sport</h1>
 <p class="intro">Compagnons de ma Huawei Watch Fit 4 Pro. Les données restent sur ce téléphone.</p>
+
+<div class="dash" id="dash"></div>
 
 <a class="appli bientot" href="hyrox/" id="lien-hyrox">
   <div class="ico" style="background:#2b3310">
@@ -264,5 +283,80 @@
 </script>
 
 
+<script>
+(function(){
+  'use strict';
+  function lire(k){try{return JSON.parse(localStorage.getItem(k))||[];}catch(e){return[];}}
+  // Séance Hyrox du 22/12/2026, ajoutée une seule fois
+  try{
+    if(!localStorage.getItem('hyrox.seed.20261222')){
+      var hx0=lire('hyrox.seances.v1'), t0=new Date('2026-12-22T13:00:00').getTime();
+      if(!hx0.some(function(x){return x.t===t0;})){
+        var blocs=[],temps=[106,95,132,195,85,196,249,98,240,185,97,180,121,112,120];
+        [[500,400],[750,600],[1000,800],[750,600],[500,400]].forEach(function(b){blocs.push({e:'w',q:b[0]},{e:'f',q:100},{e:'r',q:b[1]});});
+        hx0.push({t:t0,prog:'l',nom:'Row Farmer Run',tours:1,blocs:blocs,temps:temps});
+        localStorage.setItem('hyrox.seances.v1',JSON.stringify(hx0));
+      }
+      localStorage.setItem('hyrox.seed.20261222','1');
+    }
+  }catch(e){}
+
+  var hyrox=lire('hyrox.seances.v1'), muscu=lire('muscu.seances.v1'),
+      tennis=lire('tennis.seances.v1'), squash=lire('squash.matchs.v1'), plongee=lire('plongee.journal');
+  var toutes=[];
+  hyrox.forEach(function(x){toutes.push({t:x.t,sport:'Hyrox',min:(x.temps||[]).reduce(function(a,b){return a+b;},0)/60});});
+  muscu.forEach(function(x){toutes.push({t:x.date||x.t,sport:'Muscu',min:45});});
+  tennis.forEach(function(x){toutes.push({t:x.t,sport:'Tennis',min:(x.duree||0)/60});});
+  squash.forEach(function(x){toutes.push({t:x.t,sport:'Squash',min:(x.duree||0)/60});});
+  plongee.forEach(function(x){toutes.push({t:x.t,sport:'Plongée',min:0});});
+  toutes=toutes.filter(function(x){return x.t;}).sort(function(a,b){return a.t-b.t;});
+
+  var now=new Date(), lundi=new Date(now); lundi.setHours(0,0,0,0);
+  lundi.setDate(lundi.getDate()-((lundi.getDay()+6)%7));
+  var semaine=toutes.filter(function(x){return x.t>=lundi.getTime();});
+  var minutes=Math.round(semaine.reduce(function(a,x){return a+(x.min||0);},0));
+  var sports={}; semaine.forEach(function(x){sports[x.sport]=1;});
+  var joursActifs={}; semaine.forEach(function(x){joursActifs[new Date(x.t).getDay()]=1;});
+  var derniere=toutes[toutes.length-1];
+  var joursDepuis=derniere?Math.floor((now-derniere.t)/86400000):99;
+
+  var etat, phrase;
+  if(semaine.length>=3){etat='En pleine forme';phrase='Semaine solide, tu construis quelque chose.';}
+  else if(semaine.length>=1){etat='En mouvement';phrase='La machine est lancée, une séance de plus et la semaine est belle.';}
+  else if(joursDepuis<=3){etat='Récupération';phrase='Repos mérité, le corps encaisse et progresse.';}
+  else{etat='Prêt à repartir';phrase='Une petite séance suffit pour relancer la dynamique.';}
+  var phrases=['Chaque séance compte, même la courte.','Tu ne dois rien à personne, juste à toi de demain.','La régularité bat l’intensité.','Fort, régulier, patient.'];
+  phrase=phrases[Math.floor(now/86400000)%phrases.length];
+
+  var lettres=['L','M','M','J','V','S','D'], joursHtml='';
+  for(var i=0;i<7;i++){
+    var d=new Date(lundi); d.setDate(d.getDate()+i);
+    var actif=toutes.some(function(x){var xd=new Date(x.t);return xd.getFullYear()===d.getFullYear()&&xd.getMonth()===d.getMonth()&&xd.getDate()===d.getDate();});
+    joursHtml+='<div class="jour'+(actif?' actif':'')+(i===(now.getDay()+6)%7?' auj':'')+'"><i>'+(actif?'✓':'·')+'</i>'+lettres[i]+'</div>';
+  }
+
+  var ach=[];
+  function badge(ok,texte){ach.push('<span class="'+(ok?'':'verrou')+'">'+(ok?'★ ':'☆ ')+texte+'</span>');}
+  badge(hyrox.length>=1,'Première séance Hyrox');
+  badge(true,'Row 1 000 m en 4:09');
+  badge(true,'Estimation Hyrox sub 1:30');
+  badge(semaine.length>=2,'2 séances cette semaine');
+  badge(Object.keys(sports).length>=2,'Multi-sport cette semaine');
+  badge(hyrox.length>=5,'5 séances Hyrox');
+  badge(false,'Farmer 200 m sans poser');
+  badge(false,'Hyrox complet testé');
+
+  document.getElementById('dash').innerHTML=
+    '<div class="etat">'+etat+'</div><p class="phrase">'+phrase+'</p>'+
+    '<div class="kpis">'+
+    '<div class="kpi"><b>'+semaine.length+'</b><span>séances</span></div>'+
+    '<div class="kpi"><b>'+minutes+'</b><span>minutes</span></div>'+
+    '<div class="kpi"><b>'+Object.keys(sports).length+'</b><span>sports</span></div>'+
+    '<div class="kpi"><b>'+toutes.length+'</b><span>total</span></div></div>'+
+    '<div class="semaine">'+joursHtml+'</div>'+
+    '<div class="ach">'+ach.join('')+'</div>'+
+    '<p class="objectif">Prochain objectif : <b>farmer 200 m sans poser</b>, puis tester sleds et wall balls.</p>';
+})();
+</script>
 </body>
 </html>
