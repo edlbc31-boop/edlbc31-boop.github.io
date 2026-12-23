@@ -65,6 +65,7 @@
   .segments .ecart.moins { color: var(--moins); }
   .segments .barre { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--trait); overflow: hidden; }
   .segments .barre div { height: 100%; border-radius: 2px; }
+  .segments .mesures { grid-column: 1 / -1; color: var(--doux); font-size: 12.5px; }
 
   .sous-titre { font-size: 13px; color: var(--doux); margin: 0 0 8px; }
   svg { display: block; width: 100%; height: auto; }
@@ -286,11 +287,11 @@
   }
 
   // ---------- Décodage du code de la montre ----------
-  // Format v1 : 1.date.prog.tours.blocs.temps (base 36) — voir common/partage.js côté montre
+  // Format v1 : 1.date.prog.tours.blocs.temps[.fc_reps] (base 36) — voir common/partage.js côté montre
   function decoder(code) {
     if (!code) { return null; }
     var p = String(code).trim().split('.');
-    if (p[0] !== '1' || p.length !== 6) { return null; }
+    if (p[0] !== '1' || (p.length !== 6 && p.length !== 7)) { return null; }
     function n(v) { return /^[0-9a-z]+$/.test(v) ? parseInt(v, 36) : null; }
     var t = n(p[1]), tours = n(p[3]), prog = p[2], blocs, nom;
     if (t === null || tours === null || !tours || !/^([cdmsnfl]|u[0-9a-z]+)$/.test(prog)) { return null; }
@@ -305,7 +306,23 @@
     var temps = p[5] === '' ? [] : p[5].split('-').map(n);
     var nbSegs = blocs.length * tours;
     if (!temps.length || temps.length > nbSegs || temps.some(function (v) { return v === null; })) { return null; }
-    return { t: t * 1000, prog: prog, nom: nom, tours: tours, blocs: blocs, temps: temps };
+    var seance = { t: t * 1000, prog: prog, nom: nom, tours: tours, blocs: blocs, temps: temps };
+    // 7e champ optionnel : un élément par segment fait, "fc_reps" en base 36 (0 = non mesuré)
+    if (p.length === 7 && p[6] !== '') {
+      var mesures = p[6].split('-');
+      if (mesures.length === temps.length) {
+        var fc = [], reps = [], valide = true;
+        mesures.forEach(function (x) {
+          var paire = x.split('_');
+          var a = paire.length === 2 ? n(paire[0]) : null;
+          var b = paire.length === 2 ? n(paire[1]) : null;
+          if (a === null || b === null) { valide = false; return; }
+          fc.push(a); reps.push(b);
+        });
+        if (valide) { seance.fc = fc; seance.reps = reps; }
+      }
+    }
+    return seance;
   }
 
   function segments(s) {
@@ -423,8 +440,21 @@
       if (seg.run) { run += v; } else { st += v; }
       if (ref) { txt = fEcart(v - ref.v); cls = v < ref.v ? 'mieux' : (v > ref.v ? 'moins' : ''); }
       else { cls = 'mieux'; }
+      var mesures = [];
+      if (s.fc && s.fc[i] > 0) { mesures.push(s.fc[i] + ' bpm'); }
+      if (s.reps && s.reps[i] > 0) {
+        if ((seg.lettre === 'w' || seg.lettre === 's') && v > 0) {
+          mesures.push(s.reps[i] + ' coups · ' + Math.round(s.reps[i] * 60 / v) + ' coups/min');
+        } else {
+          mesures.push(s.reps[i] + ' reps');
+        }
+      }
+      if ((seg.lettre === 'r' || seg.lettre === 'f') && seg.q > 0) {
+        mesures.push(fTemps(v * 1000 / seg.q) + '/km');
+      }
       lignes += '<li><span class="nom' + (seg.run ? ' run' : '') + '">' + esc(seg.nom) + '<small>' + esc(seg.detail) + '</small></span>' +
         '<span class="temps num">' + fTemps(v) + '</span><span class="ecart num ' + cls + '">' + txt + '</span>' +
+        (mesures.length ? '<span class="mesures num">' + esc(mesures.join(' · ')) + '</span>' : '') +
         '<div class="barre"><div style="width:' + Math.round(v / maxSeg * 100) + '%;background:' + (seg.run ? 'var(--accent)' : '#5d635e') + '"></div></div></li>';
     });
     var pRun = Math.round(run / (tot || 1) * 100);
