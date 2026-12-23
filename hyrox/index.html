@@ -66,6 +66,11 @@
   .segments .barre { grid-column: 1 / -1; height: 3px; border-radius: 2px; background: var(--trait); overflow: hidden; }
   .segments .barre div { height: 100%; border-radius: 2px; }
   .segments .mesures { grid-column: 1 / -1; color: var(--doux); font-size: 12.5px; }
+  details.detail-seance { margin-top: 14px; }
+  details.detail-seance summary { cursor: pointer; color: var(--accent); font-size: 14px; padding: 8px 0; list-style: none; }
+  details.detail-seance summary::-webkit-details-marker { display: none; }
+  details.detail-seance summary::after { content: ' ▸'; }
+  details.detail-seance[open] summary::after { content: ' ▾'; }
 
   .sous-titre { font-size: 13px; color: var(--doux); margin: 0 0 8px; }
   svg { display: block; width: 100%; height: auto; }
@@ -107,16 +112,6 @@
   }
   .toast.visible { transform: translateX(-50%) translateY(0); }
   .note { color: var(--doux); font-size: 12px; margin-top: 10px; }
-  .atelier { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
-  .atelier select, .atelier input { font: inherit; color: var(--texte); background: var(--carte2); border: 1px solid var(--trait); border-radius: 12px; padding: 10px; min-height: 44px; }
-  .atelier select { flex: 1; min-width: 0; }
-  .atelier input { width: 76px; }
-  .atelier button { padding: 10px 13px; }
-  .entetes { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--doux); margin-bottom: 4px; }
-  .entetes span:first-child { flex: 1; }
-  .col-qte, .col-poids { width: 76px; text-align: center; }
-  .col-x { width: 44px; }
-  .code-montre { font-size: 22px; letter-spacing: 1px; text-align: center; word-break: break-all; background: var(--fond); border: 1.5px dashed var(--accent); border-radius: 16px; padding: 14px; margin: 14px 0 10px; }
 
 
   /* ===== Refonte design 19/12/2026 ===== */
@@ -206,25 +201,6 @@
 
 <div id="contenu"></div>
 
-<section>
-  <h2>Configurer une séance pour la montre</h2>
-  <div class="carte">
-    
-    <div class="atelier entetes"><span>Atelier</span><span class="col-qte">Quantité</span><span class="col-poids">Poids (kg)</span><span class="col-x"></span></div>
-    <div id="ateliers"></div>
-    <div class="boutons">
-      <button id="btn-ajouter-atelier">+ Atelier</button>
-      <button id="btn-seance-type">Séance type réduite</button>
-    </div>
-    <label class="sous-titre" style="display:block;margin-top:12px"><input type="checkbox" id="course-entre" checked> Course de 500 m entre chaque atelier (code plus court)</label>
-    <div class="code-montre num" id="code-montre"></div>
-    <div class="boutons">
-      <button id="btn-envoyer-montre" class="principal">Envoyer à la montre</button>
-      <button id="btn-copier-code">Copier le code</button>
-    </div>
-    
-  </div>
-</section>
 
 <section>
   <h2>Sauvegarde</h2>
@@ -458,6 +434,12 @@
         '<div class="barre"><div style="width:' + Math.round(v / maxSeg * 100) + '%;background:' + (seg.run ? 'var(--accent)' : '#5d635e') + '"></div></div></li>';
     });
     var pRun = Math.round(run / (tot || 1) * 100);
+    var fcMoy = null;
+    if (s.fc) {
+      var sommeFc = 0, dureeFc = 0;
+      s.fc.forEach(function (fc, i) { if (fc > 0) { sommeFc += fc * s.temps[i]; dureeFc += s.temps[i]; } });
+      if (dureeFc) { fcMoy = Math.round(sommeFc / dureeFc); }
+    }
     var html = '<section><h2>' + (s === liste[liste.length - 1] ? 'Dernière séance' : 'Séance sélectionnée') + '</h2><div class="carte">' +
       '<div class="entete-seance"><strong>' + esc(s.nom) +
         (!complete(s) ? '<span class="badge">partiel ' + s.temps.length + '/' + segs.length + '</span>' : '') +
@@ -467,7 +449,9 @@
       (run && st ? '<div class="repart"><div class="repart-legende"><span>Run <b class="num">' + fTemps(run) + '</b></span><span>Stations <b class="num">' + fTemps(st) + '</b></span></div>' +
         '<div class="repart-barre"><div style="width:' + pRun + '%;background:var(--accent)"></div><div style="width:' + (100 - pRun) + '%;background:#5d635e"></div></div>' +
         '<div class="repart-legende"><span>' + pRun + ' %</span><span>' + (100 - pRun) + ' %</span></div></div>' : '') +
-      '<ul class="segments">' + lignes + '</ul>' +
+      (fcMoy ? '<p class="note num">FC moyenne ' + fcMoy + ' bpm</p>' : '') +
+      '<details class="detail-seance"><summary>Détail des ' + s.temps.length + ' segments</summary>' +
+      '<ul class="segments">' + lignes + '</ul></details>' +
       '' +
       '</div></section>';
 
@@ -608,85 +592,6 @@
 })();
 </script>
 
-<script>
-(function () {
-  'use strict';
-  var TYPES = [
-    ['R', 'Course (m)'], ['K', 'SkiErg (m)'], ['P', 'Sled push (m)'], ['L', 'Sled pull (m)'],
-    ['B', 'Burpee broad jump (reps)'], ['A', 'Rowing (m)'], ['F', 'Farmers carry (m)'],
-    ['S', 'Sandbag lunges (m)'], ['W', 'Wall balls (reps)']
-  ];
-  var zone = document.getElementById('ateliers');
-  var affichage = document.getElementById('code-montre');
-  var POIDS_DEFAUT = { P: 102, L: 78, F: 24, S: 20, W: 6 };
-  var DEFAUTS = {
-    R: [500, 0], K: [500, 0], P: [25, 102], L: [25, 78], B: [40, 0],
-    A: [500, 0], F: [100, 24], S: [50, 20], W: [50, 6]
-  };
-  function generer() {
-    var lignes = [];
-    zone.querySelectorAll('.atelier').forEach(function (r) {
-      var champs = r.querySelectorAll('select, input');
-      lignes.push({ t: champs[0].value, q: parseInt(champs[1].value, 10) || 0, p: parseInt(champs[2].value, 10) || 0 });
-    });
-    var entre = document.getElementById('course-entre').checked;
-    if (entre) {
-      lignes = lignes.filter(function (l) { return l.t !== 'R'; });
-    }
-    var code = entre && lignes.length ? 'R5+' : '';
-    lignes.forEach(function (l) {
-      var q = l.q;
-      if ((l.t === 'R' || l.t === 'K' || l.t === 'A') && q % 100 === 0 && q >= 100 && q <= 1000) {
-        q = q === 1000 ? 0 : q / 100;
-      }
-      code += l.t + q;
-      if (l.p > 0 && l.p !== POIDS_DEFAUT[l.t]) { code += 'x' + l.p; }
-    });
-    affichage.textContent = code || 'Ajoute un atelier';
-  }
-  function ajouter(type, qte, poids) {
-    var d = document.createElement('div');
-    d.className = 'atelier';
-    var options = TYPES.map(function (t) {
-      return '<option value="' + t[0] + '"' + (t[0] === type ? ' selected' : '') + '>' + t[1] + '</option>';
-    }).join('');
-    d.innerHTML = '<select>' + options + '</select>' +
-      '<input type="number" min="0" step="10" value="' + qte + '" aria-label="Quantité">' +
-      '<input type="number" min="0" step="1" value="' + poids + '" aria-label="Poids en kg">' +
-      '<button type="button" aria-label="Retirer">✕</button>';
-    d.querySelectorAll('select, input').forEach(function (e) { e.addEventListener('input', generer); });
-    d.querySelector('select').addEventListener('change', function (e) {
-      var def = DEFAUTS[e.target.value];
-      var champs = d.querySelectorAll('input');
-      champs[0].value = def[0];
-      champs[1].value = def[1];
-      generer();
-    });
-    d.querySelector('button').addEventListener('click', function () { d.remove(); generer(); });
-    zone.appendChild(d);
-    generer();
-  }
-  function seanceType() {
-    zone.innerHTML = '';
-    [['K',500,0],['P',25,102],['B',40,0],['A',500,0],['F',100,24],['S',50,20],['W',50,6]].forEach(function (a) { ajouter(a[0], a[1], a[2]); });
-  }
-  document.getElementById('btn-ajouter-atelier').addEventListener('click', function () { ajouter('R', 500, 0); });
-  document.getElementById('btn-seance-type').addEventListener('click', seanceType);
-  document.getElementById('course-entre').addEventListener('change', generer);
-  document.getElementById('btn-envoyer-montre').addEventListener('click', function () {
-    var btn = this;
-    btn.textContent = 'Envoi...';
-    fetch('https://kvdb.io/AUzP2aCxZnj1SMz27crSp/hyrox', { method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ code: affichage.textContent }) })
-      .then(function (r) { btn.textContent = r.ok ? 'Envoyé ✓' : 'Échec, réessaie'; })
-      .catch(function () { btn.textContent = 'Échec, réessaie'; });
-  });
-  document.getElementById('btn-copier-code').addEventListener('click', function () {
-    if (navigator.clipboard) { navigator.clipboard.writeText(affichage.textContent); }
-  });
-  generer();
-})();
-</script>
 
 
 <script>
