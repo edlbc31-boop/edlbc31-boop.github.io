@@ -167,6 +167,19 @@
   }
   svg { filter: none !important; }
   .logo-sport { display: none !important; }
+
+  /* Desktop */
+  @media (min-width: 900px) {
+    body { max-width: 1120px; padding: 36px 32px 56px; }
+    #contenu section:only-child, #contenu > .carte.vide { grid-column: 1 / -1; }
+    #contenu { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 22px; align-items: start; }
+    #contenu section:nth-child(3), #contenu section:nth-child(4), #contenu section:nth-child(5) { grid-column: 1 / -1; }
+    .kpis { grid-template-columns: repeat(4, 1fr); }
+    .records { grid-template-columns: repeat(4, 1fr); }
+    .liste { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .liste li { margin-bottom: 0; }
+    .saisie { max-width: 560px; }
+  }
 </style>
 </head>
 <body>

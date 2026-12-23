@@ -132,6 +132,19 @@
   }
   svg { filter: none !important; }
   .logo-sport { display: none !important; }
+
+  /* Desktop */
+  @media (min-width: 900px) {
+    main { max-width: 1120px; padding: 36px 32px 56px; }
+    .stats { grid-template-columns: repeat(4, 1fr); }
+    #liste { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+    #liste .mois, #liste .vide { grid-column: 1 / -1; }
+    #liste .carte { margin-bottom: 0; }
+    .champs { grid-template-columns: repeat(3, 1fr); }
+    label.plein { grid-column: span 3; }
+    .tuiles { grid-template-columns: repeat(6, 1fr); }
+    .tuile.large { grid-column: span 3; }
+  }
 </style>
 </head>
 <body>

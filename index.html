@@ -105,6 +105,18 @@
   .ach span.verrou { border-color:var(--trait); color:var(--doux); }
   .objectif { margin-top:14px; font-size:14px; }
   .objectif b { color:#d7ff3c; }
+
+  /* Desktop */
+  @media (min-width: 900px) {
+    body { max-width: 1120px; padding: 40px 32px 56px; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); column-gap: 14px; align-items: start; }
+    h1, .intro, .dash, h2, .carte { grid-column: 1 / -1; }
+    h1 { font-size: 32px; }
+    .dash { padding: 24px; }
+    .kpis { gap: 12px; }
+    .jour i { height: 44px; line-height: 44px; }
+    .appli { margin-bottom: 14px; }
+    .appli:hover { border-color: rgba(215,255,60,.35); }
+  }
 </style>
 </head>
 <body>
