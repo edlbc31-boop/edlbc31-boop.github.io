@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b0d0c">
-<title>Sport</title>
+<title>Accueil · Sport &amp; Santé</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -13,64 +13,80 @@
     --fond:#0b0d0c; --carte:#141619; --carte2:#1a1d20; --trait:rgba(255,255,255,.07);
     --texte:#f2f4f1; --doux:#929b95;
     --hyrox:#d7ff3c; --muscu:#ff8a3c; --tennis:#3ddc84; --squash:#ffd23f; --plongee:#4fd8ff;
+    --sante:#ff5e7a; --sommeil:#b18cff; --eau:#4fd8ff; --graisse:#ff8a3c; --muscle:#3ddc84;
+    --demi:66px; /* demi-largeur de la silhouette */
   }
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:var(--fond);color:var(--texte);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.4;
-    padding:max(20px,env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
-  h1{font-size:26px;font-weight:600;letter-spacing:-.3px;margin:8px 0 18px}
+    padding:max(20px,env(safe-area-inset-top)) 16px calc(104px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto}
+  .date{font-size:11px;text-transform:uppercase;letter-spacing:2.5px;color:var(--doux);font-weight:600;margin:8px 0 2px 2px}
+  h1{font-size:26px;font-weight:600;letter-spacing:-.3px;margin:0 0 18px}
   h2{font-size:11px;text-transform:uppercase;letter-spacing:2.5px;color:var(--doux);font-weight:600;margin:28px 0 10px 2px}
   .carte{background:var(--carte);border:1px solid var(--trait);border-radius:20px;padding:18px}
   .vide{color:var(--doux);font-size:14px}
+  .libelle{font-size:11px;color:var(--doux);text-transform:uppercase;letter-spacing:1.2px}
+  .gros{font-size:34px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
+  .plus{color:var(--tennis)} .moins{color:#ff6b5e}
 
-  /* Cette semaine */
+  /* ---------- Corps ---------- */
+  .corps-haut{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .corps-haut .maj{color:var(--doux);font-size:11px;text-align:right;white-space:nowrap}
+  .corps-zone{position:relative}
+  .corps-zone>svg{display:block;width:calc(var(--demi)*2);height:auto;margin:0 auto}
+  .ind{position:absolute;width:84px;transform:translateY(-50%)}
+  .ind.gauche{right:calc(50% + var(--demi) + 8px);text-align:right}
+  .ind.droite{left:calc(50% + var(--demi) + 8px)}
+  .ind::before{content:"";position:absolute;top:13px;width:16px;height:1px;background:rgba(255,255,255,.18)}
+  .ind.gauche::before{left:calc(100% + 3px)}
+  .ind.droite::before{right:calc(100% + 3px)}
+  .ind .nom{font-size:10px;color:var(--doux);text-transform:uppercase;letter-spacing:1.4px;font-weight:600}
+  .ind .nom i{display:inline-block;width:7px;height:7px;border-radius:50%;vertical-align:1px}
+  .ind.gauche .nom i{margin-left:5px} .ind.droite .nom i{margin-right:5px}
+  .ind b{display:block;font-size:23px;font-weight:300;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ind b small{font-size:12px;color:var(--doux)}
+  .ind .sous{font-size:12px;color:var(--doux);line-height:1.5;font-variant-numeric:tabular-nums}
+  .ind .sous b{display:inline;font-size:12px;font-weight:600;color:var(--texte)}
+  .ind .attente{font-size:11px;color:var(--doux);line-height:1.35;margin-top:2px}
+  .tendance{border-top:1px solid var(--trait);margin-top:14px;padding-top:12px}
+  .tendance .haut{display:flex;align-items:baseline;justify-content:space-between}
+  .tendance svg{display:block;width:100%;height:44px;margin-top:6px}
+  .tendance .bornes{display:flex;justify-content:space-between;color:var(--doux);font-size:11px;
+    font-variant-numeric:tabular-nums;margin-top:2px}
+  form.phrase{display:grid;gap:12px;margin-top:14px}
+  form.phrase input{font:inherit;font-size:17px;background:var(--carte2);border:1px solid var(--trait);
+    border-radius:12px;color:var(--texte);padding:13px 14px;width:100%}
+  form.phrase button{font:inherit;font-size:15px;font-weight:600;background:var(--sante);border:none;color:#111;
+    border-radius:12px;padding:13px 14px;cursor:pointer;min-height:48px}
+  .erreur{color:#ff6b5e;font-size:14px}
+  button.oublier{display:block;margin:10px auto 0;background:none;border:none;color:var(--doux);
+    font:inherit;font-size:13px;min-height:44px;cursor:pointer}
+
+  /* ---------- Accès Sport / Santé ---------- */
+  .acces{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+  .acces a{display:block;text-decoration:none;color:inherit;background:var(--carte);
+    border:1px solid var(--trait);border-radius:20px;padding:18px;min-height:104px}
+  .acces a:active{transform:scale(.99)}
+  .acces .point{display:block;width:10px;height:10px;border-radius:50%;margin-bottom:12px}
+  .acces b{display:block;font-size:21px;font-weight:600}
+  .acces span{color:var(--doux);font-size:13px}
+
+  /* ---------- Semaine sport ---------- */
   .semaine-haut{display:flex;align-items:center;gap:20px}
-  .anneau{position:relative;width:132px;height:132px;flex:none}
+  .anneau{position:relative;width:96px;height:96px;flex:none}
   .anneau svg{transform:rotate(-90deg)}
   .anneau .centre{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
-  .anneau .centre b{font-size:38px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
-  .anneau .centre span{font-size:11px;color:var(--doux);text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+  .anneau .centre b{font-size:29px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+  .anneau .centre span{font-size:10px;color:var(--doux);text-transform:uppercase;letter-spacing:1px;margin-top:3px}
   .semaine-chiffres{flex:1;min-width:0}
-  .gros{font-size:34px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
-  .libelle{font-size:11px;color:var(--doux);text-transform:uppercase;letter-spacing:1.2px}
-  .objectif{display:flex;align-items:center;gap:10px;margin-top:16px}
-  .objectif button{width:36px;height:36px;border-radius:50%;border:1px solid var(--trait);background:var(--carte2);
-    color:var(--texte);font-size:18px;cursor:pointer;flex:none}
-  .objectif b{font-size:17px;font-variant-numeric:tabular-nums;min-width:20px;text-align:center}
+  .serie{margin-top:10px;font-size:14px;color:var(--doux)}
+  .serie b{color:var(--hyrox);font-size:20px;font-weight:300;font-variant-numeric:tabular-nums}
+  .forme{display:grid;grid-template-columns:1fr 1fr;gap:16px 14px;border-top:1px solid var(--trait);
+    margin-top:16px;padding-top:16px}
+  .forme .ind2 b{display:block;font-size:25px;font-weight:300;line-height:1.1;
+    font-variant-numeric:tabular-nums;white-space:nowrap}
+  .forme .ind2 span{font-size:11px;color:var(--doux);text-transform:uppercase;letter-spacing:.8px}
 
-  /* Série */
-  .serie{display:flex;align-items:baseline;gap:12px}
-  .serie .gros{color:var(--hyrox)}
-
-  /* Calendrier */
-  .cal{display:grid;grid-template-columns:14px repeat(8,1fr);gap:5px;align-items:center}
-  .cal .j{font-size:10px;color:var(--doux);text-align:center}
-  .cal .case{aspect-ratio:1;border-radius:6px;background:var(--carte2)}
-  .cal .case.futur{opacity:.35}
-  .cal .case.auj{outline:2px solid var(--texte);outline-offset:1px}
-  .legende{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;font-size:12px;color:var(--doux)}
-  .legende i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px}
-
-  /* Cartes sports */
-  .sports{display:grid;gap:12px}
-  .sport{display:block;text-decoration:none;color:inherit;background:var(--carte);border:1px solid var(--trait);
-    border-radius:20px;padding:16px 18px}
-  .sport:active{transform:scale(.99)}
-  .sport .haut{display:flex;align-items:baseline;gap:10px}
-  .sport .point{width:10px;height:10px;border-radius:50%;flex:none;align-self:center}
-  .sport b.nom{font-size:18px;font-weight:600}
-  .sport .fleche{margin-left:auto;color:var(--doux);font-size:20px}
-  .sport .dern{color:var(--doux);font-size:13px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .sport .bas{display:flex;align-items:flex-end;gap:16px;margin-top:12px}
-  .sport .record b{display:block;font-size:26px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
-  .sport .record span{font-size:11px;color:var(--doux);text-transform:uppercase;letter-spacing:.8px}
-
-  /* Résumé de forme */
-  .forme{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px}
-  .forme .ind b{display:block;font-size:30px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
-  .forme .ind span{font-size:11px;color:var(--doux);text-transform:uppercase;letter-spacing:.8px}
-  .forme .ind .plus{color:var(--hyrox)} .forme .ind .moins{color:#ff6b5e}
-
-  /* Dernières activités */
+  /* ---------- Dernières activités ---------- */
   .activites{list-style:none}
   .activites li{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--trait)}
   .activites li:last-child{border-bottom:none;padding-bottom:2px}
@@ -80,62 +96,59 @@
   .activites .quoi small{color:var(--doux);font-size:12px}
   .activites .val{font-size:16px;font-weight:300;font-variant-numeric:tabular-nums;white-space:nowrap}
 
-  /* Sauvegarde */
-  .boutons{display:flex;flex-wrap:wrap;gap:8px}
-  button.principal,.bouton-fichier{font:inherit;font-size:15px;border-radius:12px;padding:11px 14px;cursor:pointer;min-height:44px}
-  button.principal{background:var(--hyrox);border:none;color:#111;font-weight:600}
-  .bouton-fichier{color:var(--texte);background:var(--carte2);border:1px solid var(--trait);display:inline-flex;align-items:center}
-  .bouton-fichier input{display:none}
-  .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);
-    background:#f2f4f1;color:#111;font-weight:600;padding:12px 18px;border-radius:14px;transition:transform .3s;max-width:90%;text-align:center;z-index:5}
-  .toast.visible{transform:translateX(-50%) translateY(0)}
+  /* Navigation Accueil / Sport / Santé */
+  .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;gap:4px;
+    background:rgba(11,13,12,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-top:1px solid var(--trait);padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
+  .nav a{flex:1;max-width:170px;text-align:center;text-decoration:none;color:var(--doux);
+    font-size:13px;font-weight:600;padding:9px 0 7px;border-radius:12px}
+  .nav a i{display:block;width:5px;height:5px;border-radius:50%;background:transparent;margin:0 auto 4px}
+  .nav a.actif{color:var(--texte);background:var(--carte2)}
+  .nav a.actif i{background:var(--hyrox)}
 
   @media (min-width:900px){
-    body{max-width:1120px;padding:40px 32px 56px}
+    :root{--demi:84px}
+    body{max-width:1120px;padding:40px 32px calc(104px + env(safe-area-inset-bottom))}
     h1{font-size:32px}
-    .haut-grille{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:stretch}
-    .haut-grille h2{grid-column:1/-1}
-    .cal{grid-template-columns:14px repeat(8,44px)}
-    .forme{grid-template-columns:repeat(4,1fr)}
-    .sports{grid-template-columns:1fr 1fr}
-    .sport:last-child{grid-column:1/-1}
+    .page{display:grid;grid-template-columns:1.05fr .95fr;gap:18px;align-items:start}
+    .ind{width:112px}
+    .ind b{font-size:27px}
   }
 </style>
 </head>
 <body>
 
-<h1>Sport</h1>
+<div class="date" id="date"></div>
+<h1>Aujourd'hui</h1>
 
-<div class="haut-grille">
-  <h2>Cette semaine</h2>
-  <section class="carte" id="semaine"></section>
-  <section class="carte" id="serie-carte">
-    <div class="libelle">Série</div>
-    <div class="serie" id="serie"></div>
-  </section>
-</div>
+<div class="page">
+  <section class="carte" id="corps"></section>
 
-<h2>Forme</h2>
-<section class="carte" id="forme"></section>
+  <div>
+    <div class="acces">
+      <a href="sport/">
+        <span class="point" style="background:var(--hyrox)"></span>
+        <b>Sport</b><span id="acces-sport">—</span>
+      </a>
+      <a href="sante/">
+        <span class="point" style="background:var(--sante)"></span>
+        <b>Santé</b><span id="acces-sante">—</span>
+      </a>
+    </div>
 
-<h2>8 dernières semaines</h2>
-<section class="carte" id="calendrier"></section>
+    <h2>Sport · cette semaine</h2>
+    <section class="carte" id="semaine"></section>
 
-<h2>Sports</h2>
-<div class="sports" id="sports"></div>
-
-<h2>Dernières activités</h2>
-<section class="carte" id="activites"></section>
-
-<h2>Sauvegarde</h2>
-<div class="carte">
-  <div class="boutons">
-    <button class="principal" id="btn-exporter">Tout exporter</button>
-    <label class="bouton-fichier">Tout importer<input type="file" id="fichier" accept="application/json,.json"></label>
+    <h2>Dernières activités</h2>
+    <section class="carte" id="activites"></section>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<nav class="nav">
+  <a href="./" class="actif" aria-current="page"><i></i>Accueil</a>
+  <a href="sport/"><i></i>Sport</a>
+  <a href="sante/"><i></i>Santé</a>
+</nav>
 
 <script>
 (function () {
@@ -143,12 +156,13 @@
 
   function lire(k) { try { var v = JSON.parse(localStorage.getItem(k)); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
   function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
-  function toast(m) {
-    var t = document.getElementById('toast'); t.textContent = m; t.classList.add('visible');
-    clearTimeout(toast.h); toast.h = setTimeout(function () { t.classList.remove('visible'); }, 2600);
-  }
+  function uneDecimale(v) { return String(Math.round(v * 10) / 10).replace('.', ','); }
+  function nb(x) { return Math.round(x).toLocaleString('fr-FR'); }
 
-  // Séance Hyrox du 22/12/2026, ajoutée une seule fois (inchangé)
+  document.getElementById('date').textContent =
+    new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  // Séance Hyrox du 22/12/2026, ajoutée une seule fois (même graine que la page Sport)
   try {
     if (!localStorage.getItem('hyrox.seed.20261222')) {
       var hx0 = lire('hyrox.seances.v1'), t0 = new Date('2026-12-22T13:00:00').getTime();
@@ -164,12 +178,7 @@
     }
   } catch (e) {}
 
-  // ---------- Formats relevés dans chaque page, lecture seule ----------
-  // hyrox.seances.v1 : [{t, prog, nom, tours, blocs:[{e,q}], temps:[secondes par bloc], fc?, reps?}]
-  // muscu.seances.v1 : [{date, exos:[{nom, series, reps, poids}]}]  (pas de durée enregistrée)
-  // tennis.seances.v1 : [{t, duree(s), coups, cd, rv, moy, max, reg, cadence, histo}]
-  // squash.matchs.v1 : [{t, duree(s), jeux, res(0=V,1=D), scores, coups, ...}]
-  // plongee.journal : [{t, type:'apnee'|'bouteille', prof, dur(min, bouteille), durS(s), plongees:[{prof,dur(s)}], nb, durMax(s), lieu}]
+  // ================= Sport (lecture seule, mêmes clés que la page Sport) =================
   function sousEau(s) {
     if (s.type === 'bouteille') return s.durS || (s.dur || 0) * 60;
     if (s.plongees && s.plongees.length) return s.plongees.reduce(function (a, p) { return a + (p.dur || 0); }, 0);
@@ -188,69 +197,56 @@
   function fmtDate(t) {
     return new Date(t).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
   }
-  function nb(x) { return Math.round(x).toLocaleString('fr-FR'); }
   function fmtMasse(kg) {
     if (kg >= 1000) return (Math.round(kg / 100) / 10).toLocaleString('fr-FR') + ' t';
     return nb(kg) + ' kg';
   }
 
   var SPORTS = [
-    { id: 'hyrox', nom: 'Hyrox', href: 'hyrox/', couleur: 'var(--hyrox)', brut: lire('hyrox.seances.v1'),
+    { id: 'hyrox', nom: 'Hyrox', couleur: 'var(--hyrox)', brut: lire('hyrox.seances.v1'),
       t: function (x) { return x.t; },
       duree: function (x) { return (x.temps || []).reduce(function (a, b) { return a + b; }, 0); },
       detail: function (x) { return x.nom || 'Séance'; },
-      valeur: function (x) { return fmtDuree(this.duree(x)); },
-      record: function (l) { var m = Math.max.apply(null, l.map(function (x) { return (x.temps || []).reduce(function (a, b) { return a + b; }, 0); })); return [fmtDuree(m), 'plus longue séance']; } },
-    { id: 'muscu', nom: 'Muscu', href: 'muscu/', couleur: 'var(--muscu)', brut: lire('muscu.seances.v1'),
+      valeur: function (x) { return fmtDuree(this.duree(x)); } },
+    { id: 'muscu', nom: 'Muscu', couleur: 'var(--muscu)', brut: lire('muscu.seances.v1'),
       t: function (x) { return x.date || x.t; },
       duree: function () { return 0; }, // aucune durée dans muscu.seances.v1
       detail: function (x) { return (x.exos || []).length + ' exercices'; },
-      valeur: function (x) { return nb(volumeMuscu(x)) + ' kg'; },
-      record: function (l) { return [fmtMasse(Math.max.apply(null, l.map(volumeMuscu))), 'volume max']; } },
-    { id: 'tennis', nom: 'Tennis', href: 'tennis/', couleur: 'var(--tennis)', brut: lire('tennis.seances.v1'),
+      valeur: function (x) { return nb(volumeMuscu(x)) + ' kg'; } },
+    { id: 'tennis', nom: 'Tennis', couleur: 'var(--tennis)', brut: lire('tennis.seances.v1'),
       t: function (x) { return x.t; },
       duree: function (x) { return x.duree || 0; },
       detail: function (x) { return (x.coups || 0) + ' coups'; },
-      valeur: function (x) { return fmtDuree(x.duree); },
-      record: function (l) { return [nb(Math.max.apply(null, l.map(function (x) { return x.coups || 0; }))), 'coups max']; } },
-    { id: 'squash', nom: 'Squash', href: 'squash/', couleur: 'var(--squash)', brut: lire('squash.matchs.v1'),
+      valeur: function (x) { return fmtDuree(x.duree); } },
+    { id: 'squash', nom: 'Squash', couleur: 'var(--squash)', brut: lire('squash.matchs.v1'),
       t: function (x) { return x.t; },
       duree: function (x) { return x.duree || 0; },
       detail: function (x) {
         var sc = (x.scores || []).map(function (j) { return j[0] + '-' + j[1]; }).join(' ');
         return (x.res === 0 ? 'Victoire' : x.res === 1 ? 'Défaite' : 'Match') + (sc ? ' · ' + sc : '');
       },
-      valeur: function (x) { return fmtDuree(x.duree); },
-      record: function (l) {
-        var v = l.filter(function (x) { return x.res === 0; }).length;
-        var d = l.filter(function (x) { return x.res === 1; }).length;
-        return [v + ' V – ' + d + ' D', l.length + ' matchs'];
-      } },
-    { id: 'plongee', nom: 'Plongée', href: 'plongee/', couleur: 'var(--plongee)', brut: lire('plongee.journal'),
+      valeur: function (x) { return fmtDuree(x.duree); } },
+    { id: 'plongee', nom: 'Plongée', couleur: 'var(--plongee)', brut: lire('plongee.journal'),
       t: function (x) { return x.t; },
       duree: sousEau,
       detail: function (x) { return (x.type === 'bouteille' ? 'Bouteille' : 'Apnée') + (x.lieu ? ' · ' + x.lieu : ''); },
-      valeur: function (x) { return (Math.round((x.prof || 0) * 10) / 10).toLocaleString('fr-FR') + ' m'; },
-      record: function (l) { return [(Math.round(Math.max.apply(null, l.map(function (x) { return x.prof || 0; })) * 10) / 10).toLocaleString('fr-FR') + ' m', 'profondeur max']; } }
+      valeur: function (x) { return (Math.round((x.prof || 0) * 10) / 10).toLocaleString('fr-FR') + ' m'; } }
   ];
 
   var toutes = [];
   SPORTS.forEach(function (sp) {
     sp.seances = sp.brut.filter(function (x) { return sp.t(x); })
       .sort(function (a, b) { return sp.t(a) - sp.t(b); });
-    sp.seances.forEach(function (x) {
-      toutes.push({ t: sp.t(x), sport: sp, x: x, duree: sp.duree(x) });
-    });
+    sp.seances.forEach(function (x) { toutes.push({ t: sp.t(x), sport: sp, x: x, duree: sp.duree(x) }); });
   });
   toutes.sort(function (a, b) { return a.t - b.t; });
 
-  // ---------- Semaines (lundi -> dimanche) ----------
   function lundiDe(d) {
     var l = new Date(d); l.setHours(0, 0, 0, 0);
     l.setDate(l.getDate() - ((l.getDay() + 6) % 7));
     return l;
   }
-  var maintenant = new Date(), lundi = lundiDe(maintenant);
+  var lundi = lundiDe(new Date());
   var objectif = parseInt(localStorage.getItem('hub.objectif.v1'), 10);
   if (!objectif || objectif < 1 || objectif > 14) objectif = 4;
 
@@ -259,144 +255,59 @@
     return toutes.filter(function (a) { return a.t >= debut.getTime() && a.t < fin; });
   }
 
-  // 1. Cette semaine : anneau + temps total
   function rendreSemaine() {
     var sem = seancesSemaine(lundi);
     var temps = sem.reduce(function (a, x) { return a + (x.duree || 0); }, 0);
     var pct = Math.min(1, sem.length / objectif);
-    var r = 56, c = 2 * Math.PI * r;
-    document.getElementById('semaine').innerHTML =
-      '<div class="semaine-haut">' +
-        '<div class="anneau">' +
-          '<svg width="132" height="132" viewBox="0 0 132 132">' +
-            '<circle cx="66" cy="66" r="' + r + '" fill="none" stroke="#1a1d20" stroke-width="12"/>' +
-            '<circle cx="66" cy="66" r="' + r + '" fill="none" stroke="#d7ff3c" stroke-width="12" stroke-linecap="round" ' +
-              (pct?'':' opacity="0" ') + 'stroke-dasharray="' + (pct ? (c * pct).toFixed(1) : '0.1') + ' ' + c.toFixed(1) + '"/>' +
-          '</svg>' +
-          '<div class="centre"><b>' + sem.length + '<span style="font-size:20px;color:var(--doux)">/' + objectif + '</span></b><span>séances</span></div>' +
-        '</div>' +
-        '<div class="semaine-chiffres">' +
-          '<div class="gros">' + fmtDuree(temps) + '</div><div class="libelle">temps total</div>' +
-          '<div class="objectif"><span class="libelle">Objectif</span>' +
-            '<button id="obj-moins" aria-label="Diminuer l\'objectif">−</button><b>' + objectif + '</b>' +
-            '<button id="obj-plus" aria-label="Augmenter l\'objectif">+</button></div>' +
-        '</div>' +
-      '</div>';
-    document.getElementById('obj-moins').addEventListener('click', function () { regler(-1); });
-    document.getElementById('obj-plus').addEventListener('click', function () { regler(1); });
-  }
-  function regler(d) {
-    objectif = Math.max(1, Math.min(14, objectif + d));
-    try { localStorage.setItem('hub.objectif.v1', String(objectif)); } catch (e) {}
-    rendreSemaine(); rendreSerie();
-  }
+    var r = 40, c = 2 * Math.PI * r;
 
-  // 2. Série : semaines consécutives avec objectif atteint
-  function rendreSerie() {
     var n = 0, curseur = new Date(lundi);
-    if (seancesSemaine(curseur).length < objectif) curseur.setDate(curseur.getDate() - 7);
+    if (sem.length < objectif) curseur.setDate(curseur.getDate() - 7);
     while (seancesSemaine(curseur).length >= objectif) { n++; curseur.setDate(curseur.getDate() - 7); }
-    document.getElementById('serie').innerHTML =
-      '<span class="gros">' + n + '</span><span class="libelle">semaine' + (n > 1 ? 's' : '') +
-      ' d\'affilée<br>objectif atteint</span>';
-  }
 
-  // Total soulevé (muscu) : somme series x reps x poids, données réelles uniquement
-  function soulevéTotal() {
-    return SPORTS[1].seances.reduce(function (a, x) { return a + volumeMuscu(x); }, 0);
-  }
-  function soulevéSemaine() {
-    return seancesSemaine(lundi).filter(function (a) { return a.sport.id === 'muscu'; })
-      .reduce(function (a, x) { return a + volumeMuscu(x.x); }, 0);
-  }
-
-  // Résumé de forme (entre série et calendrier) : 4 indicateurs, données réelles
-  function rendreForme() {
-    var sem = seancesSemaine(lundi);
     var lundiPrec = new Date(lundi); lundiPrec.setDate(lundiPrec.getDate() - 7);
-    var prec = seancesSemaine(lundiPrec).length;
-    var delta = sem.length - prec;
-    var deltaTxt = delta > 0 ? '<span class="plus">+' + delta + '</span>'
-      : delta < 0 ? '<span class="moins">' + delta + '</span>' : '=';
+    var delta = sem.length - seancesSemaine(lundiPrec).length;
+    var deltaTxt = delta > 0 ? ' <span class="plus" style="font-size:15px">+' + delta + '</span>'
+      : delta < 0 ? ' <span class="moins" style="font-size:15px">' + delta + '</span>' : '';
     var debut4 = lundi.getTime() - 21 * 86400000;
     var recentes = toutes.filter(function (a) { return a.t >= debut4 && a.t < lundi.getTime() + 7 * 86400000; });
     var temps4 = recentes.reduce(function (a, x) { return a + (x.duree || 0); }, 0);
-    var compte = {};
+    var souleveSem = sem.filter(function (a) { return a.sport.id === 'muscu'; })
+      .reduce(function (a, x) { return a + volumeMuscu(x.x); }, 0);
+    var compte = {}, top = null;
     recentes.forEach(function (a) { compte[a.sport.id] = (compte[a.sport.id] || 0) + 1; });
-    var top = null;
     SPORTS.forEach(function (sp) { if (compte[sp.id] && (!top || compte[sp.id] > compte[top.id])) top = sp; });
-    document.getElementById('forme').innerHTML = '<div class="forme">' +
-      '<div class="ind"><b>' + sem.length + ' <span style="font-size:16px">' + deltaTxt + '</span></b>' +
-        '<span>séances · vs sem. dern.</span></div>' +
-      '<div class="ind"><b>' + fmtDuree(temps4) + '</b><span>temps · 4 semaines</span></div>' +
-      '<div class="ind"><b>' + fmtMasse(soulevéSemaine()) + '</b><span>soulevé cette semaine</span></div>' +
-      '<div class="ind"><b' + (top ? ' style="color:' + top.couleur + '"' : '') + '>' + (top ? top.nom : '—') + '</b>' +
-        '<span>' + (top ? compte[top.id] + ' séance' + (compte[top.id] > 1 ? 's' : '') + ' · 4 semaines' : 'aucune séance · 4 semaines') + '</span></div>' +
+
+    document.getElementById('semaine').innerHTML =
+      '<div class="semaine-haut">' +
+        '<div class="anneau">' +
+          '<svg width="96" height="96" viewBox="0 0 96 96">' +
+            '<circle cx="48" cy="48" r="' + r + '" fill="none" stroke="#1a1d20" stroke-width="9"/>' +
+            '<circle cx="48" cy="48" r="' + r + '" fill="none" stroke="#d7ff3c" stroke-width="9" stroke-linecap="round" ' +
+              (pct ? '' : 'opacity="0" ') + 'stroke-dasharray="' + (pct ? (c * pct).toFixed(1) : '0.1') + ' ' + c.toFixed(1) + '"/>' +
+          '</svg>' +
+          '<div class="centre"><b>' + sem.length + '<span style="font-size:16px;color:var(--doux)">/' + objectif + '</span></b><span>séances</span></div>' +
+        '</div>' +
+        '<div class="semaine-chiffres">' +
+          '<div class="gros">' + fmtDuree(temps) + '</div><div class="libelle">temps total</div>' +
+          '<div class="serie">' + (n > 0
+            ? '<b>' + n + '</b> semaine' + (n > 1 ? 's' : '') + ' d\'affilée'
+            : 'encore <b>' + (objectif - sem.length) + '</b> séance' + (objectif - sem.length > 1 ? 's' : '') + ' pour l\'objectif') + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="forme">' +
+        '<div class="ind2"><b>' + sem.length + deltaTxt + '</b><span>séances · vs sem. dern.</span></div>' +
+        '<div class="ind2"><b>' + fmtDuree(temps4) + '</b><span>temps · 4 semaines</span></div>' +
+        '<div class="ind2"><b>' + fmtMasse(souleveSem) + '</b><span>soulevé cette semaine</span></div>' +
+        '<div class="ind2"><b' + (top ? ' style="color:' + top.couleur + '"' : '') + '>' + (top ? top.nom : '—') + '</b>' +
+          '<span>' + (top ? compte[top.id] + ' séance' + (compte[top.id] > 1 ? 's' : '') + ' · 4 semaines' : 'aucune séance · 4 semaines') + '</span></div>' +
       '</div>';
+    document.getElementById('acces-sport').textContent =
+      sem.length + '/' + objectif + ' cette semaine';
   }
 
-  // 3. Calendrier des 8 dernières semaines
-  function rendreCalendrier() {
-    var debut = new Date(lundi); debut.setDate(debut.getDate() - 7 * 7);
-    var parJour = {};
-    toutes.forEach(function (a) {
-      var d = new Date(a.t); d.setHours(0, 0, 0, 0);
-      var k = d.getTime();
-      (parJour[k] = parJour[k] || []).push(a.sport);
-    });
-    var lettres = ['L', 'M', 'M', 'J', 'V', 'S', 'D'], html = '<div class="cal">';
-    for (var j = 0; j < 7; j++) {
-      html += '<div class="j">' + lettres[j] + '</div>';
-      for (var s = 0; s < 8; s++) {
-        var d = new Date(debut); d.setDate(d.getDate() + s * 7 + j);
-        var sports = parJour[d.getTime()] || [];
-        var ids = [];
-        sports.forEach(function (sp) { if (ids.indexOf(sp) < 0) ids.push(sp); });
-        var style = '';
-        if (ids.length === 1) style = 'background:' + ids[0].couleur;
-        else if (ids.length > 1) {
-          var pas = 100 / ids.length;
-          style = 'background:conic-gradient(' + ids.map(function (sp, i) {
-            return sp.couleur + ' ' + (i * pas) + '% ' + ((i + 1) * pas) + '%';
-          }).join(',') + ')';
-        }
-        var cls = 'case' + (d > maintenant ? ' futur' : '') +
-          (d.toDateString() === maintenant.toDateString() ? ' auj' : '');
-        html += '<div class="' + cls + '"' + (style ? ' style="' + style + '"' : '') +
-          ' title="' + fmtDate(d.getTime()) + (ids.length ? ' · ' + ids.map(function (sp) { return sp.nom; }).join(', ') : '') + '"></div>';
-      }
-    }
-    html += '</div><div class="legende">' + SPORTS.map(function (sp) {
-      return '<span><i style="background:' + sp.couleur + '"></i>' + sp.nom + '</span>';
-    }).join('') + '</div>';
-    document.getElementById('calendrier').innerHTML = html;
-  }
-
-  // 4. Cartes des sports
-  function rendreSports() {
-    document.getElementById('sports').innerHTML = SPORTS.map(function (sp) {
-      var dern = sp.seances[sp.seances.length - 1];
-      var corps;
-      if (!dern) {
-        corps = '<div class="dern">Aucune séance</div>';
-      } else {
-        var rec = sp.record(sp.seances);
-        corps = '<div class="dern">' + fmtDate(sp.t(dern)) + ' · ' + esc(sp.detail(dern)) + ' · ' + esc(sp.valeur(dern)) + '</div>' +
-          '<div class="bas"><div class="record"><b>' + esc(rec[0]) + '</b><span>' + esc(rec[1]) + '</span></div>' +
-          (sp.id === 'muscu'
-            ? '<div class="record"><b>' + fmtMasse(soulevéSemaine()) + '</b><span>soulevé cette semaine</span></div>' +
-              '<div class="record"><b>' + fmtMasse(soulevéTotal()) + '</b><span>soulevé au total</span></div>'
-            : '') + '</div>';
-      }
-      return '<a class="sport" href="' + sp.href + '">' +
-        '<div class="haut"><span class="point" style="background:' + sp.couleur + '"></span>' +
-        '<b class="nom">' + sp.nom + '</b><span class="fleche">›</span></div>' + corps + '</a>';
-    }).join('');
-  }
-
-  // 5. Dernières activités
   function rendreActivites() {
-    var rec = toutes.slice(-5).reverse();
+    var rec = toutes.slice(-3).reverse();
     document.getElementById('activites').innerHTML = rec.length
       ? '<ul class="activites">' + rec.map(function (a) {
           return '<li><span class="point" style="background:' + a.sport.couleur + '"></span>' +
@@ -407,62 +318,242 @@
       : '<p class="vide">Aucune activité pour le moment.</p>';
   }
 
-  rendreSemaine(); rendreSerie(); rendreForme(); rendreCalendrier(); rendreSports(); rendreActivites();
+  rendreSemaine();
+  rendreActivites();
 
-  // ---------- Export / import global (comportement existant, muscu. et hub. ajoutés) ----------
-  var PREFIXES = ['tennis.', 'squash.', 'hyrox.', 'plongee.', 'muscu.', 'hub.'];
-  function cles() {
-    var out = [];
-    for (var i = 0; i < localStorage.length; i++) {
-      var k = localStorage.key(i);
-      if (PREFIXES.some(function (p) { return k.indexOf(p) === 0; })) out.push(k);
-    }
-    return out;
+  // ================= Santé (même phrase et même déchiffrement que sante/) =================
+  var CLE = 'sante.phrase.v1';
+  var corps = document.getElementById('corps');
+
+  function b64(s) { var bin = atob(s), u = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  function dechiffrer(f, phrase) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(phrase), 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) { return crypto.subtle.deriveKey(
+        { name: 'PBKDF2', salt: b64(f.salt), iterations: f.iter, hash: 'SHA-256' }, base,
+        { name: 'AES-GCM', length: 256 }, false, ['decrypt']); })
+      .then(function (cle) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(f.iv) }, cle, b64(f.ct)); })
+      .then(function (clair) { return JSON.parse(new TextDecoder().decode(clair)); });
   }
-  document.getElementById('btn-exporter').addEventListener('click', function () {
-    var donnees = {};
-    cles().forEach(function (k) { donnees[k] = localStorage.getItem(k); });
-    var json = JSON.stringify({ app: 'applis-sport', version: 1, exporte: Date.now(), donnees: donnees });
-    var nom = 'sport-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json';
-    var f; try { f = new File([json], nom, { type: 'application/json' }); } catch (e) { f = null; }
-    if (f && navigator.canShare && navigator.canShare({ files: [f] })) {
-      navigator.share({ files: [f], title: 'Sauvegarde applis sport' }).catch(function () {}); return;
+  function derniereEntree(tab, champ) {
+    for (var i = tab.length - 1; i >= 0; i--) if (tab[i][champ] != null) return tab[i];
+    return null;
+  }
+  function val(tab, champ) { var e = derniereEntree(tab, champ); return e ? e[champ] : null; }
+  function dateCourte(iso) {
+    if (!iso) return '';
+    var p = String(iso).split('-');
+    return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : '';
+  }
+
+  // Silhouette : remplissage = eau %, arc taille = graisse %, traits bras/jambes = muscle %,
+  // anneau tête = score sommeil, point cœur pulsant si FC repos présente.
+  var CORPS_PATH = 'M88 68 C70 74 54 86 46 104 C36 150 30 205 28 248 C28 262 38 266 44 258 ' +
+    'C50 220 56 180 64 152 C67 190 68 225 65 258 C62 320 66 400 72 470 C74 495 75 510 75 518 ' +
+    'L97 518 C93 470 91 410 93 350 C95 325 97 308 100 296 C103 308 105 325 107 350 ' +
+    'C109 410 107 470 103 518 L125 518 C125 510 126 495 128 470 C134 400 138 320 135 258 ' +
+    'C132 225 133 190 136 152 C144 180 150 220 156 258 C162 266 172 262 172 248 ' +
+    'C170 205 164 150 154 104 C146 86 130 74 112 68 C106 74 94 74 88 68 Z';
+
+  function silhouette(d) {
+    var eau = d ? d.eau : null, graisse = d ? d.graisse : null,
+        musclePct = d ? d.musclePct : null, score = d ? d.score : null,
+        coeur = d ? d.fcRepos != null : false;
+    var s = '<svg viewBox="0 0 200 540" role="img" aria-label="Silhouette">';
+    s += '<defs><clipPath id="clip-corps"><circle cx="100" cy="38" r="28"/>' +
+         '<path d="' + CORPS_PATH + '"/></clipPath></defs>';
+    // fond du corps
+    s += '<g fill="#1a1d20"><circle cx="100" cy="38" r="28"/><path d="' + CORPS_PATH + '"/></g>';
+    s += '<g clip-path="url(#clip-corps)">';
+    if (eau != null) {
+      var y = 518 - 508 * Math.max(0, Math.min(100, eau)) / 100;
+      s += '<path d="M0 ' + y.toFixed(1) + ' Q25 ' + (y - 7).toFixed(1) + ' 50 ' + y.toFixed(1) +
+           ' T100 ' + y.toFixed(1) + ' T150 ' + y.toFixed(1) + ' T200 ' + y.toFixed(1) +
+           ' L200 540 L0 540 Z" fill="#4fd8ff" opacity="0.16"/>' +
+           '<path d="M0 ' + y.toFixed(1) + ' Q25 ' + (y - 7).toFixed(1) + ' 50 ' + y.toFixed(1) +
+           ' T100 ' + y.toFixed(1) + ' T150 ' + y.toFixed(1) + ' T200 ' + y.toFixed(1) +
+           '" fill="none" stroke="#4fd8ff" stroke-width="1.5" opacity="0.8"/>';
     }
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([json], { type: 'application/json' })); a.download = nom;
-    document.body.appendChild(a); a.click(); a.remove();
-    toast('Sauvegarde téléchargée');
-  });
-  document.getElementById('fichier').addEventListener('change', function (e) {
-    var f = e.target.files[0]; if (!f) return;
-    var r = new FileReader();
-    r.onload = function () {
-      try {
-        var d = JSON.parse(r.result);
-        if (!d || d.app !== 'applis-sport' || typeof d.donnees !== 'object') throw new Error();
-        var n = 0;
-        Object.keys(d.donnees).forEach(function (k) {
-          if (!PREFIXES.some(function (p) { return k.indexOf(p) === 0; })) return;
-          var actuel = localStorage.getItem(k), nouveau = d.donnees[k];
-          try {
-            var A = JSON.parse(actuel), B = JSON.parse(nouveau);
-            if (Array.isArray(A) && Array.isArray(B)) {
-              var vus = {};
-              A.forEach(function (x) { vus[x.t || x.date] = true; });
-              B.forEach(function (x) { var id = x && (x.t || x.date); if (id && !vus[id]) { A.push(x); vus[id] = true; } });
-              A.sort(function (a, b) { return (a.t || a.date) - (b.t || b.date); });
-              nouveau = JSON.stringify(A);
-            }
-          } catch (err) {}
-          localStorage.setItem(k, nouveau); n++;
-        });
-        toast(n ? 'Sauvegarde restaurée' : 'Rien à importer');
-        setTimeout(function () { location.reload(); }, 1200);
-      } catch (err) { toast('Fichier de sauvegarde invalide'); }
-      e.target.value = '';
+    if (musclePct != null) {
+      var op = Math.max(0.12, Math.min(0.65, musclePct / 85)).toFixed(2);
+      s += '<g fill="none" stroke="#3ddc84" stroke-width="6" stroke-linecap="round" opacity="' + op + '">' +
+        '<path d="M54 118 C45 168 40 212 38 244"/><path d="M146 118 C155 168 160 212 162 244"/>' +
+        '<path d="M82 302 C83 382 85 452 87 502"/><path d="M118 302 C117 382 115 452 113 502"/></g>';
+    }
+    s += '</g>';
+    // contour
+    s += '<g fill="none" stroke="rgba(255,255,255,.30)" stroke-width="1.5">' +
+         '<circle cx="100" cy="38" r="28"/><path d="' + CORPS_PATH + '"/></g>';
+    // anneau score sommeil autour de la tête
+    var circ = 2 * Math.PI * 35;
+    s += '<circle cx="100" cy="38" r="35" fill="none" stroke="rgba(177,140,255,.18)" stroke-width="3"/>';
+    if (score != null) {
+      var frac = Math.max(0, Math.min(1, score / 100));
+      s += '<circle cx="100" cy="38" r="35" fill="none" stroke="#b18cff" stroke-width="3" stroke-linecap="round" ' +
+           'transform="rotate(-90 100 38)" stroke-dasharray="' + (circ * frac).toFixed(1) + ' ' + circ.toFixed(1) + '"/>';
+    }
+    // arc graisse à la taille (échelle 0–35 %)
+    if (graisse != null) {
+      var lg = 84 * Math.max(0, Math.min(1, graisse / 35));
+      s += '<path d="M64 242 A36 12 0 0 0 136 242" fill="none" stroke="rgba(255,138,60,.20)" stroke-width="3.5" stroke-linecap="round"/>' +
+           '<path d="M64 242 A36 12 0 0 0 136 242" fill="none" stroke="#ff8a3c" stroke-width="3.5" stroke-linecap="round" ' +
+           'stroke-dasharray="' + lg.toFixed(1) + ' 200"/>';
+    }
+    // cœur
+    if (coeur) {
+      s += '<circle cx="111" cy="128" r="4" fill="#ff5e7a">' +
+           '<animate attributeName="r" values="4;5.5;4" dur="1.1s" repeatCount="indefinite"/></circle>' +
+           '<circle cx="111" cy="128" r="6" fill="none" stroke="#ff5e7a" stroke-width="1.5">' +
+           '<animate attributeName="r" values="6;15" dur="1.1s" repeatCount="indefinite"/>' +
+           '<animate attributeName="opacity" values="0.7;0" dur="1.1s" repeatCount="indefinite"/></circle>';
+    } else if (d) {
+      s += '<circle cx="111" cy="128" r="3.5" fill="none" stroke="rgba(255,94,122,.45)" stroke-width="1.5"/>';
+    }
+    s += '</svg>';
+    return s;
+  }
+
+  function ind(cote, haut, couleur, nom, valeur, sous) {
+    return '<div class="ind ' + cote + '" style="top:' + haut + '%">' +
+      '<div class="nom">' + (cote === 'droite' ? '<i style="background:' + couleur + '"></i>' : '') + nom +
+      (cote === 'gauche' ? '<i style="background:' + couleur + '"></i>' : '') + '</div>' +
+      valeur + (sous || '') + '</div>';
+  }
+  function attente() { return '<b>—</b><div class="attente">en attente de connexion</div>'; }
+
+  function tendancePoids(z) {
+    var entrees = z.filter(function (e) { return e.poids != null; });
+    if (entrees.length < 2) return '';
+    // Delta sur la même fenêtre que la courbe (30 dernières pesées)
+    var fenetre = entrees.slice(-30);
+    var fin = fenetre[fenetre.length - 1], debut = fenetre[0];
+    var tFin = fin.t ? fin.t * 1000 : Date.parse(fin.date);
+    var tDebut = debut.t ? debut.t * 1000 : Date.parse(debut.date);
+    var jours = Math.round((tFin - tDebut) / 86400000);
+    var delta = fin.poids - debut.poids;
+    var duree = jours >= 730 ? uneDecimale(jours / 365) + ' ans'
+      : jours >= 60 ? Math.round(jours / 30) + ' mois' : jours + ' j';
+    var deltaTxt = jours > 0 && Math.abs(delta) >= 0.05
+      ? '<span class="' + (delta < 0 ? 'plus' : 'moins') + '">' + (delta > 0 ? '+' : '−') +
+        uneDecimale(Math.abs(delta)) + ' kg · ' + duree + '</span>' : '';
+    var s = fenetre.map(function (e) { return e.poids; });
+    var min = Math.min.apply(null, s), max = Math.max.apply(null, s), ecart = (max - min) || 1;
+    var pts = s.map(function (v, i) {
+      return (i / (s.length - 1) * 300).toFixed(1) + ',' + (40 - (v - min) / ecart * 34).toFixed(1);
+    }).join(' ');
+    return '<div class="tendance"><div class="haut"><span class="libelle">Poids</span>' + deltaTxt + '</div>' +
+      '<svg viewBox="0 0 300 46" preserveAspectRatio="none">' +
+      '<polygon points="0,46 ' + pts + ' 300,46" fill="#4fd8ff" opacity="0.10"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="#4fd8ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>' +
+      '<div class="bornes"><span>' + uneDecimale(s[0]) + ' kg</span><span>' + uneDecimale(s[s.length - 1]) + ' kg</span></div></div>';
+  }
+
+  function afficherCorps(d) {
+    var h = d.huawei || [], z = d.zepp || [];
+    var sommeil = val(h, 'sommeilMin'), score = val(h, 'sommeilScore');
+    var fcRepos = val(h, 'fcRepos'), vfc = val(h, 'vfc'), spo2 = val(h, 'spo2');
+    var poidsE = derniereEntree(z, 'poids'), poids = poidsE ? poidsE.poids : null;
+    var imc = val(z, 'imc'), graisse = val(z, 'graissePct'), visceral = val(z, 'visceral');
+    var muscleKg = val(z, 'muscleKg'), musclePct = val(z, 'musclePct'), eau = val(z, 'eauPct');
+
+    // Les valeurs peuvent venir de pesées différentes (composition absente
+    // de la dernière) : afficher la plage réelle plutôt qu'une seule date.
+    var dates = ['poids', 'muscleKg', 'eauPct', 'graissePct'].map(function (c) {
+      var e = derniereEntree(z, c); return e && e.date ? e.date : null;
+    }).filter(Boolean).sort();
+    var maj = '';
+    if (dates.length) maj = dates[0] === dates[dates.length - 1]
+      ? 'pesée du ' + dateCourte(dates[0])
+      : dateCourte(dates[0]) + ' → ' + dateCourte(dates[dates.length - 1]);
+    else if (d.genereLe) maj = 'mis à jour le ' + new Date(d.genereLe).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+
+    var html = '<div class="corps-haut"><span class="libelle">Corps</span>' +
+      (maj ? '<span class="maj">' + maj + '</span>' : '') + '</div>';
+    html += '<div class="corps-zone">' +
+      silhouette({ eau: eau, graisse: graisse, musclePct: musclePct, score: score, fcRepos: fcRepos });
+
+    // Tête : sommeil
+    html += ind('gauche', 11, 'var(--sommeil)', 'Sommeil',
+      sommeil != null
+        ? '<b>' + Math.floor(sommeil / 60) + ' h ' + (sommeil % 60 ? String(sommeil % 60).padStart(2, '0') : '') + '</b>'
+        : attente(),
+      sommeil != null && score != null ? '<div class="sous">score <b>' + score + '</b></div>' : '');
+
+    // Cœur : FC repos, VFC, SpO2
+    html += ind('droite', 25, 'var(--sante)', 'Cœur',
+      fcRepos != null ? '<b>' + fcRepos + ' <small>bpm</small></b>' : attente(),
+      fcRepos != null
+        ? '<div class="sous">' +
+          (vfc != null ? 'VFC <b>' + vfc + ' ms</b><br>' : '') +
+          (spo2 != null ? 'SpO2 <b>' + spo2 + ' %</b>' : '') + '</div>'
+        : '');
+
+    // Abdomen : poids (+ IMC), graisse (+ viscérale)
+    html += ind('gauche', 45, 'var(--eau)', 'Poids',
+      poids != null ? '<b>' + uneDecimale(poids) + ' <small>kg</small></b>' : '<b>—</b>',
+      imc != null ? '<div class="sous">IMC <b>' + uneDecimale(imc) + '</b></div>' : '');
+    html += ind('droite', 45, 'var(--graisse)', 'Graisse',
+      graisse != null ? '<b>' + uneDecimale(graisse) + ' <small>%</small></b>' : '<b>—</b>',
+      visceral != null ? '<div class="sous">viscérale <b>' + visceral + '</b></div>' : '');
+
+    // Jambes : muscle, eau
+    html += ind('gauche', 72, 'var(--muscle)', 'Muscle',
+      muscleKg != null ? '<b>' + uneDecimale(muscleKg) + ' <small>kg</small></b>' : '<b>—</b>',
+      musclePct != null ? '<div class="sous"><b>' + uneDecimale(musclePct) + ' %</b></div>' : '');
+    html += ind('droite', 72, 'var(--eau)', 'Eau',
+      eau != null ? '<b>' + uneDecimale(eau) + ' <small>%</small></b>' : '<b>—</b>', '');
+
+    html += '</div>';
+    html += tendancePoids(z);
+    html += '<button class="oublier" id="oublier">Oublier la phrase secrète</button>';
+    corps.innerHTML = html;
+    document.getElementById('oublier').onclick = function () {
+      localStorage.removeItem(CLE); location.reload();
     };
-    r.readAsText(f);
-  });
+    document.getElementById('acces-sante').textContent =
+      poids != null ? uneDecimale(poids) + ' kg'
+      : sommeil != null ? Math.floor(sommeil / 60) + ' h de sommeil' : '—';
+  }
+
+  function demanderPhrase(erreur) {
+    corps.innerHTML =
+      '<div class="corps-haut"><span class="libelle">Corps</span></div>' +
+      '<div class="corps-zone">' + silhouette(null) + '</div>' +
+      '<form class="phrase" id="form-phrase">' +
+      '<div class="vide">Phrase secrète</div>' +
+      (erreur ? '<div class="erreur">' + erreur + '</div>' : '') +
+      '<input type="password" id="phrase" autocomplete="current-password" required>' +
+      '<button>Ouvrir</button></form>';
+    document.getElementById('acces-sante').textContent = 'phrase secrète';
+    document.getElementById('form-phrase').onsubmit = function (e) {
+      e.preventDefault();
+      charger(document.getElementById('phrase').value, true);
+    };
+  }
+
+  function charger(phrase, memoriser) {
+    fetch('sante-data.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('absent'); return r.json();
+    }).then(function (f) { return dechiffrer(f, phrase); })
+    .then(function (d) { if (memoriser) localStorage.setItem(CLE, phrase); afficherCorps(d); })
+    .catch(function (e) {
+      if (e && e.message === 'absent') {
+        corps.innerHTML = '<div class="corps-haut"><span class="libelle">Corps</span></div>' +
+          '<div class="corps-zone">' + silhouette(null) + '</div>' +
+          '<p class="vide" style="text-align:center;margin-top:12px">Pas encore de données synchronisées.</p>';
+        document.getElementById('acces-sante').textContent = '—';
+      } else {
+        localStorage.removeItem(CLE);
+        demanderPhrase('Phrase incorrecte.');
+      }
+    });
+  }
+
+  // Silhouette vide pendant le déchiffrement, puis données ou demande de phrase
+  corps.innerHTML = '<div class="corps-haut"><span class="libelle">Corps</span></div>' +
+    '<div class="corps-zone">' + silhouette(null) + '</div>';
+  var phrase = localStorage.getItem(CLE);
+  if (phrase) charger(phrase, false); else demanderPhrase();
 
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
