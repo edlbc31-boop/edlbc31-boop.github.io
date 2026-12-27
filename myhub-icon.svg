@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0b0d0c"/>
+  <!-- anneau semaine, arc lime -->
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#1e2220" stroke-width="34"/>
+  <circle cx="256" cy="256" r="196" fill="none" stroke="#d7ff3c" stroke-width="34"
+          stroke-linecap="round" stroke-dasharray="900 1232" transform="rotate(-90 256 256)"/>
+  <!-- silhouette -->
+  <g fill="#f2f4f1">
+    <circle cx="256" cy="162" r="40"/>
+    <path d="M256 216c-40 0-66 24-72 66l-9 70c-2 13 7 23 19 23s19-8 21-19l7-52v42h68v-42l7 52c2 11 9 19 21 19s21-10 19-23l-9-70c-6-42-32-66-72-66z"/>
+    <rect x="224" y="338" width="27" height="96" rx="13"/>
+    <rect x="261" y="338" width="27" height="96" rx="13"/>
+  </g>
+  <!-- cœur -->
+  <circle cx="280" cy="282" r="16" fill="#ff5e7a"/>
+  <circle cx="280" cy="282" r="26" fill="none" stroke="#ff5e7a" stroke-width="6" opacity="0.55"/>
+</svg>
