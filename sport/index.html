@@ -32,7 +32,8 @@
   .semaine-chiffres{flex:1;min-width:0}
   .gros{font-size:34px;font-weight:300;line-height:1.1;font-variant-numeric:tabular-nums}
   .libelle{font-size:11px;color:var(--doux);text-transform:uppercase;letter-spacing:1.2px}
-  .objectif{display:flex;align-items:center;gap:10px;margin-top:16px}
+  .objectif{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--trait)}
+  .objectif .libelle{flex:1}
   .objectif button{width:36px;height:36px;border-radius:50%;border:1px solid var(--trait);background:var(--carte2);
     color:var(--texte);font-size:18px;cursor:pointer;flex:none}
   .objectif b{font-size:17px;font-variant-numeric:tabular-nums;min-width:20px;text-align:center}
@@ -303,11 +304,11 @@
         '</div>' +
         '<div class="semaine-chiffres">' +
           '<div class="gros">' + fmtDuree(temps) + '</div><div class="libelle">temps total</div>' +
-          '<div class="objectif"><span class="libelle">Objectif</span>' +
-            '<button id="obj-moins" aria-label="Diminuer l\'objectif">−</button><b>' + objectif + '</b>' +
-            '<button id="obj-plus" aria-label="Augmenter l\'objectif">+</button></div>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      '<div class="objectif"><span class="libelle">Objectif de séances</span>' +
+        '<button id="obj-moins" aria-label="Diminuer l\'objectif">−</button><b>' + objectif + '</b>' +
+        '<button id="obj-plus" aria-label="Augmenter l\'objectif">+</button></div>';
     document.getElementById('obj-moins').addEventListener('click', function () { regler(-1); });
     document.getElementById('obj-plus').addEventListener('click', function () { regler(1); });
   }

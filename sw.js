@@ -1,6 +1,6 @@
 // Service worker unique pour toute l'appli Sport (accueil + chaque sport).
 // Réseau d'abord pour recevoir les mises à jour, cache en secours sans réseau (sur le court, en mer...).
-var CACHE = 'sport-v11';
+var CACHE = 'sport-v12';
 var BASE = ['./', './index.html', './manifest.webmanifest', './manifest.json', './myhub-icon.svg', './sante-historique.js', './icon-192.png', './icon-512.png',
   './tennis/', './tennis/index.html', './tennis/icon-192.png',
   './plongee/', './plongee/index.html', './plongee/app.js', './plongee/code.js', './plongee/icone.svg', './plongee/icone-192.png',
